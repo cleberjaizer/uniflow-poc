@@ -32,14 +32,21 @@
   "status": {
     "available": "Available",
     "checkedOut": "Checked out",
-    "inLaundry": "In laundry"
+    "laundryPending": "Laundry pending",
+    "inLaundry": "In laundry",
+    "lost": "Lost",
+    "damaged": "Damaged",
+    "retired": "Retired"
   },
   "history": {
     "registry": "Registered",
     "checkout": "Check-out",
     "checkin": "Check-in",
     "laundryIn": "Sent to laundry",
-    "laundryOut": "Back from laundry"
+    "laundryOut": "Back from laundry",
+    "lost": "Lost",
+    "damaged": "Damaged",
+    "retired": "Retired"
   },
   "materialType": {
     "LAB_COAT": "Lab coat",
@@ -52,6 +59,21 @@
     "BATH_TOWEL": "Bath towel",
     "HAND_TOWEL": "Hand towel",
     "CLEANING_CLOTH": "Cleaning cloth"
+  },
+  "materialSize": {
+    "ONE_SIZE": "One Size",
+    "S": "S",
+    "M": "M",
+    "L": "L",
+    "XL": "XL"
+  },
+  "materialColor": {
+    "DEFAULT": "Default color",
+    "BLACK": "Black",
+    "WHITE": "White",
+    "RED": "Red",
+    "BLUE": "Blue",
+    "YELLOW": "Yellow"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -66,20 +88,26 @@
       "date": "Date",
       "action": "Action",
       "item": "Item",
+      "laundryTimes": "Washes",
       "coworker": "Co-worker"
     }
   },
   "materials": {
     "title": "Materials",
     "add": "Add",
-    "name": "Name",
     "type": "Type",
     "selectType": "Select a type…",
+    "size": "Size",
+    "color": "Color",
+    "value": "Value",
     "barcode": "Barcode",
     "registered": "Registered",
     "status": "Status",
     "holder": "With",
     "save": "Save",
+    "edit": "Edit",
+    "editTitle": "Edit item",
+    "actions": "Actions",
     "empty": "No materials found.",
     "cancel": "Cancel",
     "addTitle": "Register new item",
@@ -94,19 +122,34 @@
   "coworkers": {
     "title": "Co-workers",
     "add": "Add",
+    "edit": "Edit",
+    "editTitle": "Edit co-worker",
     "name": "Name",
-    "itemsHeld": "Items held"
+    "registrationNumber": "Registration number",
+    "registrationNumberPlaceholder": "Code (e.g. 7891000000014)",
+    "itemsHeld": "Items held",
+    "error": {
+      "registrationNumberDuplicate": "This registration number is already in use. Each entry needs a unique code."
+    }
   },
   "actions": {
     "title": "Scan & register",
     "checkout": "Item check-out",
     "checkoutDesc": "Co-worker takes the item",
     "checkin": "Item check-in",
-    "checkinDesc": "Co-worker returns the item",
+    "checkinDesc": "Co-worker returns the item (goes to laundry pending)",
     "laundryIn": "Laundry check-in",
     "laundryInDesc": "Item sent to laundry",
     "laundryOut": "Laundry check-out",
     "laundryOutDesc": "Item received from laundry",
+    "check": "Check item",
+    "checkDesc": "View current status and history",
+    "lost": "Item lost",
+    "lostDesc": "Item went missing",
+    "damaged": "Item damaged",
+    "damagedDesc": "Item is damaged",
+    "retired": "Item retired",
+    "retiredDesc": "Item permanently out of use",
     "coworker": "Co-worker",
     "selectCoworker": "Select a co-worker…",
     "scan": "Scan or type the item barcode",
@@ -114,6 +157,7 @@
     "confirm": "Confirm",
     "showOptions": "Options",
     "hideOptions": "Hide",
+    "advanced": "Advanced",
     "useCamera": "Use camera",
     "stopCamera": "Stop camera",
     "cameraError": "Could not access the camera. Check permissions or type the code.",
@@ -122,6 +166,7 @@
     "success": "Action registered",
     "error": {
       "notRegisteredCode": "Barcode not registered in the materials list. Register this item before use.",
+      "notInMaterialsList": "This material is not part of the current materials list.",
       "invalidState": "This item's current status does not allow this action.",
       "coworkerRequired": "Select a co-worker first."
     }
@@ -132,6 +177,8 @@
     "languageDesc": "Choose the display language for the application.",
     "account": "Account information",
     "role": "Access level",
+    "materials": "Materials",
+    "materialsDesc": "Choose which fields are displayed in the materials page.",
     "camera": "Camera",
     "cameraDesc": "Choose which camera to use when scanning barcodes.",
     "cameraCurrent": "Current camera",

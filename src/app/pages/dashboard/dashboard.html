@@ -1,50 +1,19 @@
 <h1 class="mb-4 text-2xl font-bold">{{ 'dashboard.title' | transloco }}</h1>
 
 <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-  <button
-    type="button"
-    class="card cursor-pointer text-left transition hover:bg-slate-50"
-    [class.ring-2]="selectedCard() === 'all'"
-    [class.ring-brand-600]="selectedCard() === 'all'"
-    [class.bg-brand-50]="selectedCard() === 'all'"
-    (click)="selectCard('all')"
-  >
-    <p class="text-xs text-slate-500">{{ 'dashboard.total' | transloco }}</p>
-    <p class="text-3xl font-bold">{{ data.counts().total }}</p>
-  </button>
-  <button
-    type="button"
-    class="card cursor-pointer text-left transition hover:bg-slate-50"
-    [class.ring-2]="selectedCard() === 'available'"
-    [class.ring-brand-600]="selectedCard() === 'available'"
-    [class.bg-brand-50]="selectedCard() === 'available'"
-    (click)="selectCard('available')"
-  >
-    <p class="text-xs text-slate-500">{{ 'status.available' | transloco }}</p>
-    <p class="text-3xl font-bold text-emerald-600">{{ data.counts().available }}</p>
-  </button>
-  <button
-    type="button"
-    class="card cursor-pointer text-left transition hover:bg-slate-50"
-    [class.ring-2]="selectedCard() === 'checked-out'"
-    [class.ring-brand-600]="selectedCard() === 'checked-out'"
-    [class.bg-brand-50]="selectedCard() === 'checked-out'"
-    (click)="selectCard('checked-out')"
-  >
-    <p class="text-xs text-slate-500">{{ 'status.checkedOut' | transloco }}</p>
-    <p class="text-3xl font-bold text-amber-600">{{ data.counts().checkedOut }}</p>
-  </button>
-  <button
-    type="button"
-    class="card cursor-pointer text-left transition hover:bg-slate-50"
-    [class.ring-2]="selectedCard() === 'in-laundry'"
-    [class.ring-brand-600]="selectedCard() === 'in-laundry'"
-    [class.bg-brand-50]="selectedCard() === 'in-laundry'"
-    (click)="selectCard('in-laundry')"
-  >
-    <p class="text-xs text-slate-500">{{ 'status.inLaundry' | transloco }}</p>
-    <p class="text-3xl font-bold text-sky-600">{{ data.counts().inLaundry }}</p>
-  </button>
+  @for (c of cards; track c.filter) {
+    <button
+      type="button"
+      class="card cursor-pointer text-left transition hover:bg-slate-50"
+      [class.ring-2]="selectedCard() === c.filter"
+      [class.ring-brand-600]="selectedCard() === c.filter"
+      [class.bg-brand-50]="selectedCard() === c.filter"
+      (click)="selectCard(c.filter)"
+    >
+      <p class="text-xs text-slate-500">{{ cardTitles[c.filter] | transloco }}</p>
+      <p class="text-3xl font-bold" [class]="c.color">{{ data.counts()[c.count] }}</p>
+    </button>
+  }
 </section>
 
 @if (selectedCard(); as card) {
@@ -77,29 +46,40 @@
     <div
       class="hidden grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-xs font-medium uppercase text-slate-500 md:grid"
     >
-      <span class="col-span-3">{{ 'materials.type' | transloco }}</span>
+      <span class="col-span-2">{{ 'materials.type' | transloco }}</span>
+      <span class="col-span-1">{{ 'dashboard.col.laundryTimes' | transloco }}</span>
+      <span class="col-span-1">{{ 'materials.size' | transloco }}</span>
+      <span class="col-span-1">{{ 'materials.color' | transloco }}</span>
       <span class="col-span-2">{{ 'materials.barcode' | transloco }}</span>
       <span class="col-span-2">{{ 'materials.registered' | transloco }}</span>
-      <span class="col-span-2">{{ 'materials.status' | transloco }}</span>
-      <span class="col-span-3">{{ 'materials.holder' | transloco }}</span>
+      <span class="col-span-1">{{ 'materials.status' | transloco }}</span>
+      <span class="col-span-2">{{ 'materials.holder' | transloco }}</span>
     </div>
 
     @for (m of materialRows(); track m.id) {
       <div
         class="grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm md:grid-cols-12 md:items-center md:gap-2"
       >
-        <span class="font-medium md:col-span-3"
-          >{{ 'materialType.' + m.type | transloco }}
-          @if (m.name) {
-            <span class="text-xs text-slate-400">{{ m.name }}</span>
-          }
+        <span class="font-medium md:col-span-2">
+          {{ 'materialType.' + m.type | transloco }}
+          <span class="text-xs font-normal text-slate-500 md:hidden">
+            · {{ 'materialSize.' + m.size | transloco }} · {{ 'materialColor.' + m.color | transloco }} ·
+            {{ 'dashboard.col.laundryTimes' | transloco }}: {{ m.laundryTimes }}
+          </span>
         </span>
+        <span class="hidden text-slate-600 md:col-span-1 md:inline">{{ m.laundryTimes }}</span>
+        <span class="hidden text-slate-600 md:col-span-1 md:inline">{{
+          'materialSize.' + m.size | transloco
+        }}</span>
+        <span class="hidden text-slate-600 md:col-span-1 md:inline">{{
+          'materialColor.' + m.color | transloco
+        }}</span>
         <span class="font-mono text-xs md:col-span-2">{{ m.barcode }}</span>
         <span class="text-slate-500 md:col-span-2">{{
           m.registeredAt | date: 'short' : '' : lang.current()
         }}</span>
-        <span class="md:col-span-2"><app-status-badge [status]="m.status" /></span>
-        <span class="text-slate-600 md:col-span-3">{{ m.holder }}</span>
+        <span class="md:col-span-1"><app-status-badge [status]="m.status" /></span>
+        <span class="text-slate-600 md:col-span-2">{{ m.holder }}</span>
       </div>
     } @empty {
       <p class="py-6 text-center text-sm text-slate-400">{{ 'materials.empty' | transloco }}</p>
@@ -130,8 +110,9 @@
     >
       <span class="col-span-3">{{ 'dashboard.col.date' | transloco }}</span>
       <span class="col-span-2">{{ 'dashboard.col.action' | transloco }}</span>
-      <span class="col-span-4">{{ 'dashboard.col.item' | transloco }}</span>
-      <span class="col-span-3">{{ 'dashboard.col.coworker' | transloco }}</span>
+      <span class="col-span-3">{{ 'dashboard.col.item' | transloco }}</span>
+      <span class="col-span-2">{{ 'dashboard.col.laundryTimes' | transloco }}</span>
+      <span class="col-span-2">{{ 'dashboard.col.coworker' | transloco }}</span>
     </div>
 
     @for (r of rows(); track r.id) {
@@ -142,11 +123,17 @@
           r.at | date: 'short' : '' : lang.current()
         }}</span>
         <span class="font-medium md:col-span-2">{{ keys[r.type] | transloco }}</span>
-        <span class="md:col-span-4"
+        <span class="md:col-span-3"
           >{{ r.item ? ('materialType.' + r.item | transloco) : '?' }}
           <span class="text-xs text-slate-400">{{ r.barcode }}</span></span
         >
-        <span class="text-slate-600 md:col-span-3">{{ r.coworker }}</span>
+        <span class="text-slate-600 md:col-span-2">
+          <span class="text-xs text-slate-400 md:hidden"
+            >{{ 'dashboard.col.laundryTimes' | transloco }}:
+          </span>
+          {{ r.laundryTimes }}
+        </span>
+        <span class="text-slate-600 md:col-span-2">{{ r.coworker }}</span>
       </div>
     } @empty {
       <p class="py-6 text-center text-sm text-slate-400">{{ 'dashboard.empty' | transloco }}</p>

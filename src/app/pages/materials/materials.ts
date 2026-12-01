@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -6,38 +6,89 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth.service';
 import { DataService } from '../../core/data.service';
 import { LangService } from '../../core/lang.service';
-import { MaterialType } from '../../core/models';
+import { MaterialFieldsService } from '../../core/material-fields.service';
+import { Material, MaterialColor, MaterialSize, MaterialType } from '../../core/models';
 import { BarcodeInput } from '../../shared/barcode-input';
 import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-materials',
-  imports: [DatePipe, FormsModule, TranslocoPipe, StatusBadge, BarcodeInput],
+  imports: [CurrencyPipe, DatePipe, FormsModule, TranslocoPipe, StatusBadge, BarcodeInput],
   templateUrl: './materials.html',
 })
 export class Materials {
   auth = inject(AuthService);
   lang = inject(LangService);
+  fields = inject(MaterialFieldsService);
   private data = inject(DataService);
   private transloco = inject(TranslocoService);
   private activeLang = toSignal(this.transloco.langChanges$);
-  scanner = viewChild(BarcodeInput);
+  scanner = viewChild<BarcodeInput>('addScanner');
+  editScanner = viewChild<BarcodeInput>('editScanner');
   adding = signal(false);
-  /** Type/name section; auto-collapses while the camera is on. */
+  /** Type/size/color/value section; auto-collapses while the camera is on. */
   detailsOpen = signal(true);
   cameraOn = signal(false);
   types = Object.values(MaterialType);
+  sizes = Object.values(MaterialSize);
+  colors = Object.values(MaterialColor);
   search = signal('');
   type = signal<MaterialType | ''>('');
-  name = signal('');
+  size = signal<MaterialSize>(MaterialSize.ONE_SIZE);
+  color = signal<MaterialColor>(MaterialColor.DEFAULT);
+  value = signal<number | string | null>(null);
   barcode = signal('');
   saved = signal('');
 
+  editingId = signal<string | null>(null);
+  editType = signal<MaterialType>(MaterialType.LAB_COAT);
+  editSize = signal<MaterialSize>(MaterialSize.ONE_SIZE);
+  editColor = signal<MaterialColor>(MaterialColor.DEFAULT);
+  editValue = signal<number | string | null>(null);
+  editBarcode = signal('');
+
   duplicate = computed(() => !!this.barcode() && this.data.barcodeInUse(this.barcode()));
-  // Type and barcode are required; the name is just an optional detail.
+  valueInvalid = computed(() => {
+    const n = this.parseValue(this.value());
+    return n !== undefined && n < 0;
+  });
   canSave = computed(
-    () => this.auth.isAdmin() && !!this.type() && !!this.barcode() && !this.duplicate(),
+    () =>
+      this.auth.isAdmin() &&
+      !!this.type() &&
+      !!this.barcode() &&
+      !this.duplicate() &&
+      !this.valueInvalid(),
   );
+
+  editDuplicate = computed(() => {
+    const id = this.editingId();
+    const code = this.editBarcode().trim();
+    return !!id && !!code && this.data.barcodeInUse(code, id);
+  });
+  editValueInvalid = computed(() => {
+    const n = this.parseValue(this.editValue());
+    return n !== undefined && n < 0;
+  });
+  canSaveEdit = computed(
+    () =>
+      this.auth.isAdmin() &&
+      !!this.editingId() &&
+      !!this.editType() &&
+      !!this.editBarcode().trim() &&
+      !this.editDuplicate() &&
+      !this.editValueInvalid(),
+  );
+
+  gridTemplate = computed(() => {
+    const cols = ['minmax(0,2fr)', 'minmax(0,2fr)'];
+    if (this.fields.showSize()) cols.push('minmax(0,1fr)');
+    if (this.fields.showColor()) cols.push('minmax(0,1fr)');
+    if (this.fields.showValue()) cols.push('minmax(0,1fr)');
+    cols.push('minmax(0,1.6fr)', 'minmax(0,1.4fr)', 'minmax(0,1.5fr)');
+    if (this.auth.isAdmin()) cols.push('2.5rem');
+    return cols.join(' ');
+  });
 
   rows = computed(() => {
     this.activeLang(); // re-run the search when the language changes
@@ -47,12 +98,18 @@ export class Materials {
       .map((m) => ({ ...m, holder: this.data.coworkerById(m.holderId)?.name ?? '' }))
       .filter((m) => {
         const label = this.transloco.translate(`materialType.${m.type}`);
-        return !q || `${label} ${m.name} ${m.barcode} ${m.holder}`.toLowerCase().includes(q);
+        const sizeLabel = this.transloco.translate(`materialSize.${m.size}`);
+        const colorLabel = this.transloco.translate(`materialColor.${m.color}`);
+        return (
+          !q ||
+          `${label} ${sizeLabel} ${colorLabel} ${m.barcode} ${m.holder}`.toLowerCase().includes(q)
+        );
       })
       .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
   });
 
   toggle() {
+    this.cancelEdit();
     this.adding.update((v) => !v);
     this.resetForm();
   }
@@ -62,7 +119,9 @@ export class Materials {
     this.cameraOn.set(false);
     this.detailsOpen.set(true);
     this.type.set('');
-    this.name.set('');
+    this.size.set(MaterialSize.ONE_SIZE);
+    this.color.set(MaterialColor.DEFAULT);
+    this.value.set(null);
     this.barcode.set('');
     this.saved.set('');
   }
@@ -82,12 +141,63 @@ export class Materials {
   save() {
     const type = this.type();
     if (!this.canSave() || !type) return;
-    const res = this.data.registerMaterial(type, this.name(), this.barcode());
+    const res = this.data.registerMaterial(
+      type,
+      this.barcode(),
+      this.fields.showSize() ? this.size() : MaterialSize.ONE_SIZE,
+      this.fields.showColor() ? this.color() : MaterialColor.DEFAULT,
+      this.fields.showValue() ? this.parseValue(this.value()) : undefined,
+    );
     if (!res.ok) return; // duplicate/empty are already blocked by canSave()
     this.scanner()?.stop();
     this.saved.set(
       `${this.transloco.translate(`materialType.${res.material.type}`)} (${res.material.barcode})`,
     );
     this.barcode.set('');
+  }
+
+  startEdit(m: Material) {
+    if (!this.auth.isAdmin() || m.status !== 'available') return;
+    if (this.adding()) {
+      this.adding.set(false);
+      this.resetForm();
+    }
+    this.editScanner()?.stop();
+    this.editingId.set(m.id);
+    this.editType.set(m.type);
+    this.editSize.set(m.size);
+    this.editColor.set(m.color);
+    this.editValue.set(m.value ?? null);
+    this.editBarcode.set(m.barcode);
+  }
+
+  cancelEdit() {
+    this.editScanner()?.stop();
+    this.editingId.set(null);
+  }
+
+  setEditBarcode(code: string) {
+    this.editBarcode.set(code.trim());
+    if (this.editBarcode() && !this.editDuplicate()) this.editScanner()?.stop();
+  }
+
+  saveEdit() {
+    const id = this.editingId();
+    if (!this.canSaveEdit() || !id) return;
+    const res = this.data.updateMaterial(id, {
+      type: this.editType(),
+      size: this.editSize(),
+      color: this.editColor(),
+      barcode: this.editBarcode(),
+      value: this.parseValue(this.editValue()),
+    });
+    if (!res.ok) return;
+    this.cancelEdit();
+  }
+
+  private parseValue(raw: number | string | null | undefined): number | undefined {
+    if (raw === null || raw === undefined || raw === '') return undefined;
+    const n = Number(raw);
+    return Number.isNaN(n) ? undefined : n;
   }
 }

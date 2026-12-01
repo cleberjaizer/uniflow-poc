@@ -32,14 +32,21 @@
   "status": {
     "available": "Disponível",
     "checkedOut": "Retirado",
-    "inLaundry": "Na lavanderia"
+    "laundryPending": "Pendente de lavanderia",
+    "inLaundry": "Na lavanderia",
+    "lost": "Perdido",
+    "damaged": "Danificado",
+    "retired": "Baixado"
   },
   "history": {
     "registry": "Cadastrado",
     "checkout": "Retirada",
     "checkin": "Devolução",
     "laundryIn": "Enviado à lavanderia",
-    "laundryOut": "Voltou da lavanderia"
+    "laundryOut": "Voltou da lavanderia",
+    "lost": "Perdido",
+    "damaged": "Danificado",
+    "retired": "Baixado"
   },
   "materialType": {
     "LAB_COAT": "Jaleco",
@@ -52,6 +59,21 @@
     "BATH_TOWEL": "Toalha de banho",
     "HAND_TOWEL": "Toalha de rosto",
     "CLEANING_CLOTH": "Pano de limpeza"
+  },
+  "materialSize": {
+    "ONE_SIZE": "Tam único",
+    "S": "P",
+    "M": "M",
+    "L": "G",
+    "XL": "GG"
+  },
+  "materialColor": {
+    "DEFAULT": "Cor padrão",
+    "BLACK": "Preto",
+    "WHITE": "Branco",
+    "RED": "Vermelho",
+    "BLUE": "Azul",
+    "YELLOW": "Amarelo"
   },
   "dashboard": {
     "title": "Painel",
@@ -66,20 +88,26 @@
       "date": "Data",
       "action": "Ação",
       "item": "Item",
+      "laundryTimes": "Lavagens",
       "coworker": "Colaborador"
     }
   },
   "materials": {
     "title": "Materiais",
     "add": "Adicionar",
-    "name": "Nome",
     "type": "Tipo",
     "selectType": "Selecione um tipo…",
+    "size": "Tamanho",
+    "color": "Cor",
+    "value": "Valor",
     "barcode": "Código de barras",
     "registered": "Cadastro",
     "status": "Status",
     "holder": "Com",
     "save": "Salvar",
+    "edit": "Editar",
+    "editTitle": "Editar item",
+    "actions": "Ações",
     "empty": "Nenhum material encontrado.",
     "cancel": "Cancelar",
     "addTitle": "Cadastrar novo item",
@@ -94,19 +122,34 @@
   "coworkers": {
     "title": "Colaboradores",
     "add": "Adicionar",
+    "edit": "Editar",
+    "editTitle": "Editar colaborador",
     "name": "Nome",
-    "itemsHeld": "Itens em posse"
+    "registrationNumber": "Matrícula",
+    "registrationNumberPlaceholder": "Código (ex.: 7891000000014)",
+    "itemsHeld": "Itens em posse",
+    "error": {
+      "registrationNumberDuplicate": "Esta matrícula já está em uso. Cada cadastro precisa de um código exclusivo."
+    }
   },
   "actions": {
     "title": "Escanear e registrar",
     "checkout": "Retirada do item",
     "checkoutDesc": "O colaborador pega o item",
     "checkin": "Devolução do item",
-    "checkinDesc": "O colaborador devolve o item",
+    "checkinDesc": "O colaborador devolve o item (fica pendente de lavanderia)",
     "laundryIn": "Entrada na lavanderia",
     "laundryInDesc": "Item enviado à lavanderia",
     "laundryOut": "Saída da lavanderia",
     "laundryOutDesc": "Item recebido da lavanderia",
+    "check": "Consultar item",
+    "checkDesc": "Ver status atual e histórico do item",
+    "lost": "Item perdido",
+    "lostDesc": "Item extraviado",
+    "damaged": "Item danificado",
+    "damagedDesc": "Item com avaria",
+    "retired": "Baixa do item",
+    "retiredDesc": "Item fora de uso definitivamente",
     "coworker": "Colaborador",
     "selectCoworker": "Selecione um colaborador…",
     "scan": "Escaneie ou digite o código de barras do item",
@@ -114,6 +157,7 @@
     "confirm": "Confirmar",
     "showOptions": "Opções",
     "hideOptions": "Ocultar",
+    "advanced": "Avançado",
     "useCamera": "Usar câmera",
     "stopCamera": "Parar câmera",
     "cameraError": "Não foi possível acessar a câmera. Verifique as permissões ou digite o código.",
@@ -122,6 +166,7 @@
     "success": "Ação registrada",
     "error": {
       "notRegisteredCode": "Código de barras não cadastrado na lista de materiais. Cadastre este item antes de usar.",
+      "notInMaterialsList": "Este material não faz parte da lista atual de materiais.",
       "invalidState": "O status atual do item não permite esta ação.",
       "coworkerRequired": "Selecione um colaborador primeiro."
     }
@@ -132,6 +177,8 @@
     "languageDesc": "Escolha o idioma de exibição do sistema.",
     "account": "Informações da conta",
     "role": "Nível de acesso",
+    "materials": "Materiais",
+    "materialsDesc": "Escolha quais campos são exibidos na página de materiais.",
     "camera": "Câmera",
     "cameraDesc": "Escolha qual câmera será utilizada para escanear os códigos de barras.",
     "cameraCurrent": "Câmera atual",

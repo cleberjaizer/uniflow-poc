@@ -7,8 +7,9 @@
       #selector
       [actions]="actions"
       [(type)]="type"
-      (actionSelected)="resetForm()"
-      [(coworkerId)]="coworkerId"
+      (actionSelected)="onActionSelected($event)"
+      [coworkerId]="coworkerId()"
+      (coworkerIdChange)="onCoworkerChange($event)"
       [coworkers]="data.coworkers()"
     />
 
@@ -26,13 +27,71 @@
   <section class="card">
     <h2 class="mb-3 text-lg font-semibold">{{ 'actions.lastResult' | transloco }}</h2>
     @if (feedback(); as f) {
-      @if (f.ok) {
+      @if (f.ok && f.kind === 'check') {
+        <div class="space-y-4">
+          <div class="rounded-lg bg-slate-50 p-4 text-sm text-slate-800 ring-1 ring-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-semibold">
+                {{ 'materialType.' + f.item | transloco }}
+                @if (f.size) {
+                  <span class="font-normal text-slate-500">
+                    · {{ 'materialSize.' + f.size | transloco }}
+                  </span>
+                }
+                @if (f.color && f.color !== 'DEFAULT') {
+                  <span class="font-normal text-slate-500">
+                    · {{ 'materialColor.' + f.color | transloco }}
+                  </span>
+                }
+              </p>
+              @if (f.status) {
+                <app-status-badge [status]="f.status" />
+              }
+            </div>
+            <p class="mt-1 font-mono text-xs text-slate-500">{{ f.barcode }}</p>
+            @if (f.coworker) {
+              <p class="mt-2 text-xs text-slate-600">
+                <span class="text-slate-400">{{ 'materials.holder' | transloco }}:</span>
+                {{ f.coworker }}
+              </p>
+            }
+          </div>
+
+          <div>
+            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {{ 'dashboard.history' | transloco }}
+            </h3>
+            @if (f.history?.length) {
+              <ul class="divide-y divide-slate-100 text-sm">
+                @for (h of f.history; track h.id) {
+                  <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div>
+                      <span class="font-medium">{{ historyKeys[h.type] | transloco }}</span>
+                      @if (h.coworker) {
+                        <span class="ml-1 text-slate-600">· {{ h.coworker }}</span>
+                      }
+                    </div>
+                    <span class="text-xs text-slate-500">{{
+                      h.at | date: 'short' : '' : lang.current()
+                    }}</span>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="text-sm text-slate-400">{{ 'dashboard.empty' | transloco }}</p>
+            }
+          </div>
+        </div>
+      } @else if (f.ok) {
         <div class="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">
           <p class="font-semibold">✔ {{ 'actions.success' | transloco }}</p>
           <p class="mt-1">
             {{ 'materialType.' + f.item | transloco }}
-            @if (f.detail) {
-              <span class="text-xs">{{ f.detail }}</span>
+            @if (f.size) {
+              <span class="text-xs">· {{ 'materialSize.' + f.size | transloco }}</span>
+            }
+            @if (f.color && f.color !== 'DEFAULT') {
+              <span class="text-xs">· {{ 'materialColor.' + f.color | transloco }}</span>
             }
             <span class="font-mono text-xs">{{ f.barcode }}</span>
           </p>

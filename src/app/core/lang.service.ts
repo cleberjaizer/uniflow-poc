@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 export const LANGS = [
@@ -14,6 +14,7 @@ const DEFAULT_LANG = 'en';
 export class LangService {
   private transloco = inject(TranslocoService);
   readonly current = signal<string>(DEFAULT_LANG);
+  readonly currency = computed(() => (this.current() === 'pt-BR' ? 'BRL' : 'USD'));
 
   /**
    * Uses `uniflow.lang` from localStorage if previously set in Settings;

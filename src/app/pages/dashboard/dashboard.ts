@@ -14,6 +14,9 @@ const KEYS: Record<ActionType, string> = {
   checkin: 'history.checkin',
   'laundry-in': 'history.laundryIn',
   'laundry-out': 'history.laundryOut',
+  lost: 'history.lost',
+  damaged: 'history.damaged',
+  retired: 'history.retired',
 };
 
 type CardFilter = 'all' | ItemStatus;
@@ -22,8 +25,39 @@ const CARD_TITLES: Record<CardFilter, string> = {
   all: 'dashboard.total',
   available: 'status.available',
   'checked-out': 'status.checkedOut',
+  'laundry-pending': 'status.laundryPending',
   'in-laundry': 'status.inLaundry',
+  lost: 'status.lost',
+  damaged: 'status.damaged',
+  retired: 'status.retired',
 };
+
+type CountKey =
+  | 'total'
+  | 'available'
+  | 'checkedOut'
+  | 'laundryPending'
+  | 'inLaundry'
+  | 'lost'
+  | 'damaged'
+  | 'retired';
+
+interface Card {
+  filter: CardFilter;
+  count: CountKey;
+  color: string;
+}
+
+const CARDS: Card[] = [
+  { filter: 'all', count: 'total', color: '' },
+  { filter: 'available', count: 'available', color: 'text-emerald-600' },
+  { filter: 'checked-out', count: 'checkedOut', color: 'text-amber-600' },
+  { filter: 'laundry-pending', count: 'laundryPending', color: 'text-violet-600' },
+  { filter: 'in-laundry', count: 'inLaundry', color: 'text-sky-600' },
+  { filter: 'damaged', count: 'damaged', color: 'text-orange-600' },
+  { filter: 'lost', count: 'lost', color: 'text-red-600' },
+  { filter: 'retired', count: 'retired', color: 'text-slate-500' },
+];
 
 @Component({
   selector: 'app-dashboard',
@@ -38,7 +72,17 @@ export class Dashboard {
 
   keys = KEYS;
   cardTitles = CARD_TITLES;
-  types: ActionType[] = ['registry', 'checkout', 'checkin', 'laundry-in', 'laundry-out'];
+  cards = CARDS;
+  types: ActionType[] = [
+    'registry',
+    'checkout',
+    'checkin',
+    'laundry-in',
+    'laundry-out',
+    'lost',
+    'damaged',
+    'retired',
+  ];
   materialTypes = Object.values(MaterialType);
 
   search = signal('');
@@ -71,7 +115,12 @@ export class Dashboard {
       .map((m) => ({ ...m, holder: this.data.coworkerById(m.holderId)?.name ?? '' }))
       .filter((m) => {
         const label = this.transloco.translate(`materialType.${m.type}`);
-        return !q || `${label} ${m.name} ${m.barcode} ${m.holder}`.toLowerCase().includes(q);
+        const sizeLabel = this.transloco.translate(`materialSize.${m.size}`);
+        const colorLabel = this.transloco.translate(`materialColor.${m.color}`);
+        return (
+          !q ||
+          `${label} ${sizeLabel} ${colorLabel} ${m.barcode} ${m.holder}`.toLowerCase().includes(q)
+        );
       })
       .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
   });
@@ -88,6 +137,7 @@ export class Dashboard {
           type: h.type,
           item: m?.type,
           barcode: m?.barcode ?? '',
+          laundryTimes: m?.laundryTimes ?? 0,
           coworker: this.data.coworkerById(h.coworkerId)?.name ?? '',
         };
       })

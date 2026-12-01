@@ -1,12 +1,19 @@
 import { Injectable, computed, signal } from '@angular/core';
 import {
+  ACTION_TRANSITIONS,
   ActionResult,
   ActionType,
   Coworker,
+  FlowActionType,
   HistoryEntry,
   Material,
+  MaterialColor,
+  MaterialSize,
   MaterialType,
+  RegisterCoworkerResult,
   RegisterResult,
+  UpdateCoworkerResult,
+  UpdateMaterialResult,
 } from './models';
 import coworkersMock from '../mocks/coworkers.json';
 import materialsMock from '../mocks/materials.json';
@@ -14,8 +21,8 @@ import materialsMock from '../mocks/materials.json';
 const COWORKERS_MOCK: Coworker[] = coworkersMock;
 const MATERIALS_MOCK = materialsMock as Material[];
 
-// v2: materials are now classified by `type` (MaterialType) instead of a free-text category.
-const KEY = 'uniflow.data.v3';
+// v8: materials track `laundryTimes` (incremented on each laundry-out).
+const KEY = 'uniflow.data.v8';
 
 const uid = (prefix: string) => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -63,6 +70,16 @@ function seed(): Store {
   set('MAT-0004', 'in-laundry');
   add('checkout', 'MAT-0007', daysAgo(1), 'c5');
   set('MAT-0007', 'checked-out', 'c5');
+  add('checkout', 'MAT-0002', daysAgo(2), 'c4');
+  add('checkin', 'MAT-0002', daysAgo(1, 16), 'c4');
+  set('MAT-0002', 'laundry-pending');
+  add('damaged', 'MAT-0012', daysAgo(2, 11));
+  set('MAT-0012', 'damaged');
+  add('checkout', 'MAT-0020', daysAgo(5), 'c6');
+  add('lost', 'MAT-0020', daysAgo(4), 'c6');
+  set('MAT-0020', 'lost');
+  add('retired', 'MAT-0010', daysAgo(7));
+  set('MAT-0010', 'retired');
   history.sort((a, b) => a.at.localeCompare(b.at));
   return { coworkers, materials, history };
 }
@@ -86,7 +103,11 @@ export class DataService {
       total: m.length,
       available: m.filter((x) => x.status === 'available').length,
       checkedOut: m.filter((x) => x.status === 'checked-out').length,
+      laundryPending: m.filter((x) => x.status === 'laundry-pending').length,
       inLaundry: m.filter((x) => x.status === 'in-laundry').length,
+      lost: m.filter((x) => x.status === 'lost').length,
+      damaged: m.filter((x) => x.status === 'damaged').length,
+      retired: m.filter((x) => x.status === 'retired').length,
     };
   });
 
@@ -100,9 +121,9 @@ export class DataService {
     const b = barcode.trim().toLowerCase();
     return this.materials().find((m) => m.barcode.toLowerCase() === b);
   }
-  findCoworker(barcode: string) {
-    const b = barcode.trim().toLowerCase();
-    return this.coworkers().find((c) => c.barcode.toLowerCase() === b);
+  findCoworker(registrationNumber: string) {
+    const b = registrationNumber.trim().toLowerCase();
+    return this.coworkers().find((c) => c.registrationNumber.toLowerCase() === b);
   }
 
   /** Label rules are TBD: this is the single place to change how barcodes are generated. */
@@ -116,13 +137,23 @@ export class DataService {
     return code;
   }
 
-  /** True if the code is already used by any material or co-worker label (case-insensitive). */
-  barcodeInUse(barcode: string) {
-    return !!this.findMaterial(barcode) || !!this.findCoworker(barcode);
+  /** True if the code is already used by any material or co-worker (case-insensitive), excluding optional IDs. */
+  barcodeInUse(barcode: string, excludeMaterialId?: string, excludeCoworkerId?: string) {
+    const material = this.findMaterial(barcode);
+    const materialConflict = !!material && material.id !== excludeMaterialId;
+    const coworker = this.findCoworker(barcode);
+    const coworkerConflict = !!coworker && coworker.id !== excludeCoworkerId;
+    return materialConflict || coworkerConflict;
   }
 
   /** Registers a new item. The barcode is scanned or typed by the user and must be unique. */
-  registerMaterial(type: MaterialType, name: string, barcode: string): RegisterResult {
+  registerMaterial(
+    type: MaterialType,
+    barcode: string,
+    size: MaterialSize = MaterialSize.ONE_SIZE,
+    color: MaterialColor = MaterialColor.DEFAULT,
+    value?: number,
+  ): RegisterResult {
     const code = barcode.trim();
     if (!code) return { ok: false, error: 'barcodeRequired' };
     if (this.barcodeInUse(code)) return { ok: false, error: 'barcodeDuplicate' };
@@ -130,7 +161,10 @@ export class DataService {
     const material: Material = {
       id: uid('m'),
       type,
-      name: name.trim(),
+      size,
+      color,
+      ...(value !== undefined && !Number.isNaN(value) ? { value } : {}),
+      laundryTimes: 0,
       barcode: code,
       registeredAt: new Date().toISOString(),
       status: 'available',
@@ -145,54 +179,127 @@ export class DataService {
     return { ok: true, material };
   }
 
-  registerCoworker(name: string): Coworker {
+  /** Updates an available material's fields. Barcode must remain unique across all other items and co-workers. */
+  updateMaterial(
+    id: string,
+    changes: {
+      type: MaterialType;
+      size: MaterialSize;
+      color: MaterialColor;
+      barcode: string;
+      value?: number;
+    },
+  ): UpdateMaterialResult {
     const s = this.store();
-    const allBarcodes = [
-      ...s.coworkers.map((c) => c.barcode),
-      ...s.materials.map((m) => m.barcode),
-    ];
+    const existing = s.materials.find((m) => m.id === id);
+    if (!existing) return { ok: false, error: 'notFound' };
+    if (existing.status !== 'available') return { ok: false, error: 'notAvailable' };
+
+    const code = changes.barcode.trim();
+    if (!code) return { ok: false, error: 'barcodeRequired' };
+    if (this.barcodeInUse(code, id)) return { ok: false, error: 'barcodeDuplicate' };
+
+    const hasValue = changes.value !== undefined && !Number.isNaN(changes.value);
+    const updated: Material = {
+      ...existing,
+      type: changes.type,
+      size: changes.size,
+      color: changes.color,
+      barcode: code,
+    };
+    if (hasValue) {
+      updated.value = changes.value;
+    } else {
+      delete updated.value;
+    }
+
+    this.commit({
+      ...s,
+      materials: s.materials.map((m) => (m.id === id ? updated : m)),
+    });
+    return { ok: true, material: updated };
+  }
+
+  /** Registers a new co-worker. Registration number can be typed or scanned and must be unique. */
+  registerCoworker(name: string, registrationNumber?: string): RegisterCoworkerResult {
+    const cleanName = name.trim();
+    if (!cleanName) return { ok: false, error: 'nameRequired' };
+    const s = this.store();
+    let regNum: string;
+    if (registrationNumber !== undefined) {
+      regNum = registrationNumber.trim();
+      if (!regNum) return { ok: false, error: 'registrationNumberRequired' };
+      if (this.barcodeInUse(regNum)) return { ok: false, error: 'registrationNumberDuplicate' };
+    } else {
+      const allCodes = [
+        ...s.coworkers.map((c) => c.registrationNumber),
+        ...s.materials.map((m) => m.barcode),
+      ];
+      regNum = this.nextBarcode('EMP', allCodes);
+    }
     const coworker: Coworker = {
       id: uid('c'),
-      name: name.trim(),
-      barcode: this.nextBarcode('EMP', allBarcodes),
+      name: cleanName,
+      registrationNumber: regNum,
       registeredAt: new Date().toISOString(),
     };
     this.commit({ ...s, coworkers: [...s.coworkers, coworker] });
-    return coworker;
+    return { ok: true, coworker };
   }
 
-  perform(
-    type: Exclude<ActionType, 'registry'>,
-    materialBarcode: string,
-    coworkerId?: string,
-  ): ActionResult {
+  /** Updates a co-worker's name and registration number (preserving registeredAt). */
+  updateCoworker(
+    id: string,
+    changes: { name: string; registrationNumber: string },
+  ): UpdateCoworkerResult {
+    const s = this.store();
+    const existing = s.coworkers.find((c) => c.id === id);
+    if (!existing) return { ok: false, error: 'notFound' };
+
+    const name = changes.name.trim();
+    if (!name) return { ok: false, error: 'nameRequired' };
+
+    const registrationNumber = changes.registrationNumber.trim();
+    if (!registrationNumber) return { ok: false, error: 'registrationNumberRequired' };
+    if (this.barcodeInUse(registrationNumber, undefined, id)) {
+      return { ok: false, error: 'registrationNumberDuplicate' };
+    }
+
+    const updated: Coworker = {
+      ...existing,
+      name,
+      registrationNumber,
+    };
+
+    this.commit({
+      ...s,
+      coworkers: s.coworkers.map((c) => (c.id === id ? updated : c)),
+    });
+    return { ok: true, coworker: updated };
+  }
+
+  perform(type: FlowActionType, materialBarcode: string, coworkerId?: string): ActionResult {
     const s = this.store();
     const found = this.findMaterial(materialBarcode);
     if (!found) return { ok: false, error: 'notRegisteredCode' };
 
-    let next: Material;
+    const rule = ACTION_TRANSITIONS[type];
+    if (!rule.from.includes(found.status)) return { ok: false, error: 'invalidState' };
+
     let coworker: Coworker | undefined;
-    switch (type) {
-      case 'checkout':
-        if (found.status !== 'available') return { ok: false, error: 'invalidState' };
-        coworker = this.coworkerById(coworkerId);
-        if (!coworker) return { ok: false, error: 'coworkerRequired' };
-        next = { ...found, status: 'checked-out', holderId: coworker.id };
-        break;
-      case 'checkin':
-        if (found.status !== 'checked-out') return { ok: false, error: 'invalidState' };
-        coworker = this.coworkerById(found.holderId);
-        next = { ...found, status: 'available', holderId: undefined };
-        break;
-      case 'laundry-in':
-        if (found.status !== 'available') return { ok: false, error: 'invalidState' };
-        next = { ...found, status: 'in-laundry', holderId: undefined };
-        break;
-      case 'laundry-out':
-        if (found.status !== 'in-laundry') return { ok: false, error: 'invalidState' };
-        next = { ...found, status: 'available', holderId: undefined };
-        break;
+    if (type === 'checkout') {
+      coworker = this.coworkerById(coworkerId);
+      if (!coworker) return { ok: false, error: 'coworkerRequired' };
+    } else if (found.status === 'checked-out') {
+      // Leaving the checked-out state: record who held it, and clear the holder.
+      coworker = this.coworkerById(found.holderId);
     }
+    const next: Material = {
+      ...found,
+      status: rule.to,
+      holderId: type === 'checkout' ? coworker?.id : undefined,
+      laundryTimes: type === 'laundry-out' ? (found.laundryTimes ?? 0) + 1 : found.laundryTimes,
+    };
     const entry: HistoryEntry = {
       id: uid('h'),
       at: new Date().toISOString(),
@@ -223,11 +330,7 @@ export class DataService {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
-        const saved = JSON.parse(raw) as Store;
-        // Co-workers always come from the mock file; co-workers registered in the app are kept.
-        const mockIds = new Set(COWORKERS_MOCK.map((c) => c.id));
-        const extra = saved.coworkers.filter((c) => !mockIds.has(c.id));
-        return { ...saved, coworkers: [...structuredClone(COWORKERS_MOCK), ...extra] };
+        return JSON.parse(raw) as Store;
       }
     } catch {}
     return seed();

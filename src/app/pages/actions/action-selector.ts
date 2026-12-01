@@ -1,18 +1,19 @@
 import { Component, computed, input, model, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ActionType, Coworker } from '../../core/models';
+import { Coworker, FlowActionType } from '../../core/models';
 
-type FlowAction = Exclude<ActionType, 'registry'>;
+export type ScanAction = FlowActionType | 'check';
 
 export interface ActionDef {
-  type: FlowAction;
+  type: ScanAction;
   key: string;
   icon: string;
+  advanced?: boolean;
 }
 
 /**
- * Collapsible panel that shows the 4 flow-action buttons and the coworker selector.
+ * Collapsible panel that shows the flow-action buttons and the coworker selector.
  * Auto-collapses when the camera becomes active; the user can also toggle it manually.
  */
 @Component({
@@ -21,16 +22,16 @@ export interface ActionDef {
   templateUrl: './action-selector.html',
 })
 export class ActionSelector {
-  /** The 4 possible flow actions. */
+  /** The available scan actions. */
   actions = input.required<ActionDef[]>();
   /** Currently selected action type (two-way bindable). */
-  type = model.required<FlowAction>();
+  type = model.required<ScanAction>();
   /** Currently selected coworker id (two-way bindable). */
   coworkerId = model.required<string>();
   /** Available coworkers for the coworker selector. */
   coworkers = input.required<Coworker[]>();
   /** Emits whenever the user clicks an action button. */
-  actionSelected = output<FlowAction>();
+  actionSelected = output<ScanAction>();
   /**
    * When true the panel collapses automatically.
    * Caller sets this to true when the camera turns on and false when it turns off.
@@ -39,6 +40,13 @@ export class ActionSelector {
 
   /** Internal open/close state; starts expanded, collapses when camera turns on. */
   expanded = signal(true);
+  /** Whether infrequently used (advanced) actions are visible. */
+  showAdvanced = signal(false);
+
+  hasAdvanced = computed(() => this.actions().some((a) => a.advanced));
+  visibleActions = computed(() =>
+    this.actions().filter((a) => !a.advanced || this.showAdvanced()),
+  );
 
   currentAction = computed(
     () => this.actions().find((a) => a.type === this.type()) ?? this.actions()[0],
@@ -59,7 +67,18 @@ export class ActionSelector {
     this.expanded.update((v) => !v);
   }
 
-  select(t: FlowAction) {
+  toggleAdvanced() {
+    const next = !this.showAdvanced();
+    this.showAdvanced.set(next);
+    if (next) {
+      this.expanded.set(true);
+    } else if (this.currentAction()?.advanced) {
+      const first = this.actions().find((a) => !a.advanced);
+      if (first) this.select(first.type);
+    }
+  }
+
+  select(t: ScanAction) {
     this.type.set(t);
     this.actionSelected.emit(t);
   }

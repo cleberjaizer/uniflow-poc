@@ -1,7 +1,8 @@
 <div class="space-y-3">
-  @if (!hideInputWhenCameraOn() || !cameraOn()) {
+  @if (showTextInput() && (!hideInputWhenCameraOn() || !cameraOn())) {
     <form class="flex gap-2" (ngSubmit)="submit()">
       <input
+        #codeInput
         class="input"
         name="code"
         autocomplete="off"

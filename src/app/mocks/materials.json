@@ -2,7 +2,10 @@
   {
     "id": "MAT-0001",
     "type": "LAB_COAT",
-    "name": "Aurora",
+    "size": "M",
+    "color": "WHITE",
+    "value": 45,
+    "laundryTimes": 4,
     "barcode": "7890000000017",
     "registeredAt": "2026-10-01T08:14:22.000Z",
     "status": "available"
@@ -10,7 +13,10 @@
   {
     "id": "MAT-0002",
     "type": "LAB_COAT",
-    "name": "Basalt",
+    "size": "L",
+    "color": "WHITE",
+    "value": 48,
+    "laundryTimes": 2,
     "barcode": "7890000000024",
     "registeredAt": "2026-10-02T11:42:09.000Z",
     "status": "available"
@@ -18,7 +24,10 @@
   {
     "id": "MAT-0003",
     "type": "SAFETY_VEST",
-    "name": "Cedar",
+    "size": "XL",
+    "color": "YELLOW",
+    "value": 25,
+    "laundryTimes": 5,
     "barcode": "7890000000031",
     "registeredAt": "2026-10-03T14:27:51.000Z",
     "status": "available"
@@ -26,7 +35,10 @@
   {
     "id": "MAT-0004",
     "type": "SAFETY_VEST",
-    "name": "Dune",
+    "size": "M",
+    "color": "YELLOW",
+    "value": 22,
+    "laundryTimes": 3,
     "barcode": "7890000000048",
     "registeredAt": "2026-10-04T09:35:18.000Z",
     "status": "available"
@@ -34,7 +46,10 @@
   {
     "id": "MAT-0005",
     "type": "WORK_APRON",
-    "name": "Ember",
+    "size": "ONE_SIZE",
+    "color": "BLUE",
+    "value": 30,
+    "laundryTimes": 6,
     "barcode": "7890000000055",
     "registeredAt": "2026-10-05T16:08:44.000Z",
     "status": "available"
@@ -42,7 +57,10 @@
   {
     "id": "MAT-0006",
     "type": "WORK_APRON",
-    "name": "Fjord",
+    "size": "ONE_SIZE",
+    "color": "BLACK",
+    "value": 32,
+    "laundryTimes": 1,
     "barcode": "7890000000062",
     "registeredAt": "2026-10-06T10:53:12.000Z",
     "status": "available"
@@ -50,7 +68,10 @@
   {
     "id": "MAT-0007",
     "type": "COLD_JACKET",
-    "name": "Glacier",
+    "size": "L",
+    "color": "BLUE",
+    "value": 85,
+    "laundryTimes": 3,
     "barcode": "7890000000079",
     "registeredAt": "2026-10-07T13:19:37.000Z",
     "status": "available"
@@ -58,7 +79,10 @@
   {
     "id": "MAT-0008",
     "type": "COLD_JACKET",
-    "name": "Harbor",
+    "size": "S",
+    "color": "BLACK",
+    "value": 80,
+    "laundryTimes": 2,
     "barcode": "7890000000086",
     "registeredAt": "2026-10-08T15:46:05.000Z",
     "status": "available"
@@ -66,7 +90,10 @@
   {
     "id": "MAT-0009",
     "type": "HARD_HAT",
-    "name": "Iris",
+    "size": "ONE_SIZE",
+    "color": "YELLOW",
+    "value": 55,
+    "laundryTimes": 1,
     "barcode": "7890000000093",
     "registeredAt": "2026-10-09T07:58:29.000Z",
     "status": "available"
@@ -74,7 +101,10 @@
   {
     "id": "MAT-0010",
     "type": "HARD_HAT",
-    "name": "Juniper",
+    "size": "ONE_SIZE",
+    "color": "WHITE",
+    "value": 58,
+    "laundryTimes": 6,
     "barcode": "7890000000109",
     "registeredAt": "2026-10-10T12:11:48.000Z",
     "status": "available"
@@ -82,7 +112,10 @@
   {
     "id": "MAT-0011",
     "type": "SAFETY_GLASSES",
-    "name": "Krypton",
+    "size": "ONE_SIZE",
+    "color": "DEFAULT",
+    "value": 18,
+    "laundryTimes": 2,
     "barcode": "7890000000116",
     "registeredAt": "2026-10-11T17:23:16.000Z",
     "status": "available"
@@ -90,7 +123,10 @@
   {
     "id": "MAT-0012",
     "type": "SAFETY_GLASSES",
-    "name": "Lagoon",
+    "size": "ONE_SIZE",
+    "color": "BLACK",
+    "value": 20,
+    "laundryTimes": 4,
     "barcode": "7890000000123",
     "registeredAt": "2026-10-12T08:49:53.000Z",
     "status": "available"
@@ -98,7 +134,10 @@
   {
     "id": "MAT-0013",
     "type": "STEEL_TOE_BOOTS",
-    "name": "Meadow",
+    "size": "L",
+    "color": "BLACK",
+    "value": 95,
+    "laundryTimes": 1,
     "barcode": "7890000000130",
     "registeredAt": "2026-10-13T14:04:31.000Z",
     "status": "available"
@@ -106,7 +145,10 @@
   {
     "id": "MAT-0014",
     "type": "STEEL_TOE_BOOTS",
-    "name": "Nimbus",
+    "size": "M",
+    "color": "BLACK",
+    "value": 100,
+    "laundryTimes": 3,
     "barcode": "7890000000147",
     "registeredAt": "2026-10-14T11:17:08.000Z",
     "status": "available"
@@ -114,7 +156,10 @@
   {
     "id": "MAT-0015",
     "type": "BATH_TOWEL",
-    "name": "Onyx",
+    "size": "ONE_SIZE",
+    "color": "WHITE",
+    "value": 28,
+    "laundryTimes": 5,
     "barcode": "7890000000154",
     "registeredAt": "2026-10-15T15:32:40.000Z",
     "status": "available"
@@ -122,7 +167,10 @@
   {
     "id": "MAT-0016",
     "type": "BATH_TOWEL",
-    "name": "Prairie",
+    "size": "ONE_SIZE",
+    "color": "BLUE",
+    "value": 26,
+    "laundryTimes": 6,
     "barcode": "7890000000161",
     "registeredAt": "2026-10-16T09:21:14.000Z",
     "status": "available"
@@ -130,7 +178,10 @@
   {
     "id": "MAT-0017",
     "type": "HAND_TOWEL",
-    "name": "Quartz",
+    "size": "ONE_SIZE",
+    "color": "WHITE",
+    "value": 15,
+    "laundryTimes": 4,
     "barcode": "7890000000178",
     "registeredAt": "2026-10-17T13:45:59.000Z",
     "status": "available"
@@ -138,7 +189,10 @@
   {
     "id": "MAT-0018",
     "type": "HAND_TOWEL",
-    "name": "Ridge",
+    "size": "ONE_SIZE",
+    "color": "RED",
+    "value": 16,
+    "laundryTimes": 5,
     "barcode": "7890000000185",
     "registeredAt": "2026-10-18T16:38:27.000Z",
     "status": "available"
@@ -146,7 +200,10 @@
   {
     "id": "MAT-0019",
     "type": "CLEANING_CLOTH",
-    "name": "Summit",
+    "size": "S",
+    "color": "YELLOW",
+    "value": 10,
+    "laundryTimes": 3,
     "barcode": "7890000000192",
     "registeredAt": "2026-10-19T10:06:42.000Z",
     "status": "available"
@@ -154,7 +211,10 @@
   {
     "id": "MAT-0020",
     "type": "CLEANING_CLOTH",
-    "name": "Tundra",
+    "size": "M",
+    "color": "RED",
+    "value": 12,
+    "laundryTimes": 2,
     "barcode": "7890000000208",
     "registeredAt": "2026-10-20T14:51:19.000Z",
     "status": "available"

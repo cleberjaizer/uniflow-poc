@@ -11,16 +11,22 @@
   <section class="card mb-4 space-y-4">
     <h2 class="text-lg font-semibold">{{ 'materials.addTitle' | transloco }}</h2>
 
-    <!-- Collapsible type/name section: collapses while the camera is on -->
+    <!-- Collapsible type/size/color/value section: collapses while the camera is on -->
     <div class="flex items-center justify-between gap-2">
-      @if (!detailsOpen() && (type() || name().trim())) {
+      @if (!detailsOpen() && type()) {
         <span class="truncate text-sm font-semibold">
-          @if (type()) {
-            {{ 'materialType.' + type() | transloco }}
-          }
-          @if (name().trim()) {
-            <span class="font-normal text-slate-500">· {{ name().trim() }}</span>
-          }
+          {{ 'materialType.' + type() | transloco }}
+          <span class="font-normal text-slate-500">
+            @if (fields.showSize()) {
+              · {{ 'materialSize.' + size() | transloco }}
+            }
+            @if (fields.showColor() && color() !== 'DEFAULT') {
+              · {{ 'materialColor.' + color() | transloco }}
+            }
+            @if (fields.showValue() && value() !== null && value() !== undefined && value() !== '') {
+              · {{ value() | currency: lang.currency() : 'symbol-narrow' : '1.0-2' : lang.current() }}
+            }
+          </span>
         </span>
       }
       <button
@@ -36,7 +42,7 @@
     </div>
 
     @if (detailsOpen()) {
-      <div class="grid gap-3 sm:grid-cols-2">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label class="block text-sm font-medium">
           {{ 'materials.type' | transloco }}
           <select
@@ -51,17 +57,52 @@
             }
           </select>
         </label>
-        <label class="block text-sm font-medium">
-          {{ 'materials.name' | transloco }}
-          <input
-            class="input mt-1"
-            name="name"
-            autocomplete="off"
-            [disabled]="!!saved()"
-            [ngModel]="name()"
-            (ngModelChange)="name.set($event)"
-          />
-        </label>
+        @if (fields.showSize()) {
+          <label class="block text-sm font-medium">
+            {{ 'materials.size' | transloco }}
+            <select
+              class="input mt-1"
+              [disabled]="!!saved()"
+              [ngModel]="size()"
+              (ngModelChange)="size.set($event)"
+            >
+              @for (s of sizes; track s) {
+                <option [value]="s">{{ 'materialSize.' + s | transloco }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (fields.showColor()) {
+          <label class="block text-sm font-medium">
+            {{ 'materials.color' | transloco }}
+            <select
+              class="input mt-1"
+              [disabled]="!!saved()"
+              [ngModel]="color()"
+              (ngModelChange)="color.set($event)"
+            >
+              @for (c of colors; track c) {
+                <option [value]="c">{{ 'materialColor.' + c | transloco }}</option>
+              }
+            </select>
+          </label>
+        }
+        @if (fields.showValue()) {
+          <label class="block text-sm font-medium">
+            {{ 'materials.value' | transloco }}
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="input mt-1"
+              name="value"
+              autocomplete="off"
+              [disabled]="!!saved()"
+              [ngModel]="value()"
+              (ngModelChange)="value.set($event)"
+            />
+          </label>
+        }
       </div>
     }
 
@@ -70,6 +111,7 @@
         <p class="mb-2 text-sm font-medium">{{ 'materials.scanBarcode' | transloco }}</p>
       }
       <app-barcode-input
+        #addScanner
         submitKey="materials.useCode"
         [hideInputWhenCameraOn]="true"
         [disabled]="!!saved()"
@@ -128,33 +170,198 @@
   (ngModelChange)="search.set($event)"
 />
 
-<div class="card">
+<div class="card" [style.--materials-cols]="gridTemplate()">
   <div
-    class="hidden grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-xs font-medium uppercase text-slate-500 md:grid"
+    class="hidden gap-2 border-b border-slate-200 pb-2 text-xs font-medium uppercase text-slate-500 md:grid md:grid-cols-[var(--materials-cols)]"
   >
-    <span class="col-span-3">{{ 'materials.type' | transloco }}</span>
-    <span class="col-span-2">{{ 'materials.barcode' | transloco }}</span>
-    <span class="col-span-2">{{ 'materials.registered' | transloco }}</span>
-    <span class="col-span-2">{{ 'materials.status' | transloco }}</span>
-    <span class="col-span-3">{{ 'materials.holder' | transloco }}</span>
+    <span>{{ 'materials.type' | transloco }}</span>
+    <span>{{ 'materials.barcode' | transloco }}</span>
+    @if (fields.showSize()) {
+      <span>{{ 'materials.size' | transloco }}</span>
+    }
+    @if (fields.showColor()) {
+      <span>{{ 'materials.color' | transloco }}</span>
+    }
+    @if (fields.showValue()) {
+      <span>{{ 'materials.value' | transloco }}</span>
+    }
+    <span>{{ 'materials.registered' | transloco }}</span>
+    <span>{{ 'materials.status' | transloco }}</span>
+    <span>{{ 'materials.holder' | transloco }}</span>
+    @if (auth.isAdmin()) {
+      <span class="sr-only">{{ 'materials.actions' | transloco }}</span>
+    }
   </div>
   @for (m of rows(); track m.id) {
-    <div
-      class="grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm md:grid-cols-12 md:items-center md:gap-2"
-    >
-      <span class="font-medium md:col-span-3"
-        >{{ 'materialType.' + m.type | transloco }}
-        @if (m.name) {
-          <span class="text-xs text-slate-400">{{ m.name }}</span>
+    @if (editingId() === m.id) {
+      <form
+        class="my-2 space-y-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3"
+        (ngSubmit)="saveEdit()"
+      >
+        <p class="text-sm font-semibold text-slate-800">{{ 'materials.editTitle' | transloco }}</p>
+
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <label class="block text-sm font-medium">
+            {{ 'materials.type' | transloco }}
+            <select
+              class="input mt-1"
+              name="editType"
+              [ngModel]="editType()"
+              (ngModelChange)="editType.set($event)"
+            >
+              @for (t of types; track t) {
+                <option [value]="t">{{ 'materialType.' + t | transloco }}</option>
+              }
+            </select>
+          </label>
+          @if (fields.showSize()) {
+            <label class="block text-sm font-medium">
+              {{ 'materials.size' | transloco }}
+              <select
+                class="input mt-1"
+                name="editSize"
+                [ngModel]="editSize()"
+                (ngModelChange)="editSize.set($event)"
+              >
+                @for (s of sizes; track s) {
+                  <option [value]="s">{{ 'materialSize.' + s | transloco }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (fields.showColor()) {
+            <label class="block text-sm font-medium">
+              {{ 'materials.color' | transloco }}
+              <select
+                class="input mt-1"
+                name="editColor"
+                [ngModel]="editColor()"
+                (ngModelChange)="editColor.set($event)"
+              >
+                @for (c of colors; track c) {
+                  <option [value]="c">{{ 'materialColor.' + c | transloco }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (fields.showValue()) {
+            <label class="block text-sm font-medium">
+              {{ 'materials.value' | transloco }}
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                class="input mt-1"
+                name="editValue"
+                autocomplete="off"
+                [ngModel]="editValue()"
+                (ngModelChange)="editValue.set($event)"
+              />
+            </label>
+          }
+          <label class="block text-sm font-medium">
+            {{ 'materials.barcode' | transloco }}
+            <input
+              type="text"
+              class="input mt-1 font-mono"
+              name="editBarcode"
+              autocomplete="off"
+              autocapitalize="characters"
+              [ngModel]="editBarcode()"
+              (ngModelChange)="editBarcode.set($event)"
+            />
+          </label>
+        </div>
+
+        @if (editDuplicate()) {
+          <p class="text-sm text-red-600">{{ 'materials.error.barcodeDuplicate' | transloco }}</p>
         }
-      </span>
-      <span class="font-mono text-xs md:col-span-2">{{ m.barcode }}</span>
-      <span class="text-slate-500 md:col-span-2">{{
-        m.registeredAt | date: 'short' : '' : lang.current()
-      }}</span>
-      <span class="md:col-span-2"><app-status-badge [status]="m.status" /></span>
-      <span class="text-slate-600 md:col-span-3">{{ m.holder }}</span>
-    </div>
+
+        <app-barcode-input
+          #editScanner
+          [showTextInput]="false"
+          (scanned)="setEditBarcode($event)"
+        />
+
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()">
+            {{ 'materials.cancel' | transloco }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="!canSaveEdit()">
+            {{ 'materials.save' | transloco }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div
+        class="group grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--materials-cols)] md:items-center md:gap-2"
+      >
+        <span class="font-medium">
+          {{ 'materialType.' + m.type | transloco }}
+          <span class="text-xs font-normal text-slate-500 md:hidden">
+            @if (fields.showSize()) {
+              · {{ 'materialSize.' + m.size | transloco }}
+            }
+            @if (fields.showColor()) {
+              · {{ 'materialColor.' + m.color | transloco }}
+            }
+            @if (fields.showValue() && m.value !== undefined) {
+              · {{ m.value | currency: lang.currency() : 'symbol-narrow' : '1.0-2' : lang.current() }}
+            }
+          </span>
+        </span>
+        <span class="font-mono text-xs">{{ m.barcode }}</span>
+        @if (fields.showSize()) {
+          <span class="hidden text-slate-600 md:inline">{{
+            'materialSize.' + m.size | transloco
+          }}</span>
+        }
+        @if (fields.showColor()) {
+          <span class="hidden text-slate-600 md:inline">{{
+            'materialColor.' + m.color | transloco
+          }}</span>
+        }
+        @if (fields.showValue()) {
+          <span class="hidden text-slate-600 md:inline">
+            @if (m.value !== undefined) {
+              {{ m.value | currency: lang.currency() : 'symbol-narrow' : '1.0-2' : lang.current() }}
+            } @else {
+              —
+            }
+          </span>
+        }
+        <span class="text-slate-500">{{
+          m.registeredAt | date: 'short' : '' : lang.current()
+        }}</span>
+        <span><app-status-badge [status]="m.status" /></span>
+        <span class="text-slate-600">{{ m.holder }}</span>
+        @if (auth.isAdmin()) {
+          <span class="mt-1 flex md:mt-0 md:justify-end">
+            @if (m.status === 'available') {
+              <button
+                type="button"
+                class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                [attr.aria-label]="'materials.edit' | transloco"
+                [title]="'materials.edit' | transloco"
+                (click)="startEdit(m)"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="h-3.5 w-3.5"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z"
+                  />
+                </svg>
+              </button>
+            }
+          </span>
+        }
+      </div>
+    }
   } @empty {
     <p class="py-6 text-center text-sm text-slate-400">{{ 'materials.empty' | transloco }}</p>
   }

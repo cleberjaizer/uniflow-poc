@@ -15,6 +15,7 @@ import { AuthService } from '../../core/auth.service';
 import { CameraDevice, CameraService } from '../../core/camera.service';
 import { DataService } from '../../core/data.service';
 import { LANGS, LangService } from '../../core/lang.service';
+import { MaterialFieldsService } from '../../core/material-fields.service';
 
 @Component({
   selector: 'app-settings',
@@ -26,16 +27,18 @@ export class Settings implements OnDestroy {
   camera = inject(CameraService);
   data = inject(DataService);
   lang = inject(LangService);
+  materialFields = inject(MaterialFieldsService);
   private router = inject(Router);
   private transloco = inject(TranslocoService);
   private activeLang = toSignal(this.transloco.langChanges$);
   private previewVideo = viewChild.required<ElementRef<HTMLVideoElement>>('previewVideo');
-  private stream?: MediaStream;
+  private controls?: { stop: () => void };
 
   langs = LANGS;
   confirmingReset = signal(false);
   previewOn = signal(false);
   previewError = signal(false);
+  scannedBarcode = signal('');
 
   cameraOptions = computed(() => {
     this.activeLang();
@@ -89,20 +92,23 @@ export class Settings implements OnDestroy {
   }
 
   async startPreview() {
-    this.stopStream();
+    this.stopReader();
     this.previewError.set(false);
+    this.scannedBarcode.set('');
     try {
-      const deviceId = this.camera.selectedId();
-      const constraints: MediaStreamConstraints = {
-        video: deviceId ? { deviceId: { exact: deviceId } } : true,
-        audio: false,
-      };
-      this.stream = await navigator.mediaDevices.getUserMedia(constraints);
-      await this.camera.refreshDevices();
-      const videoEl = this.previewVideo().nativeElement;
-      videoEl.srcObject = this.stream;
+      const { BrowserMultiFormatReader } = await import('@zxing/browser');
+      const reader = new BrowserMultiFormatReader();
       this.previewOn.set(true);
-      await videoEl.play();
+      const selectedDeviceId = this.camera.selectedId() || undefined;
+      this.controls = await reader.decodeFromVideoDevice(
+        selectedDeviceId,
+        this.previewVideo().nativeElement,
+        (result) => {
+          if (!result) return;
+          this.scannedBarcode.set(result.getText());
+        },
+      );
+      void this.camera.refreshDevices();
     } catch {
       this.stopPreview();
       this.previewError.set(true);
@@ -110,17 +116,18 @@ export class Settings implements OnDestroy {
   }
 
   stopPreview() {
-    this.stopStream();
+    this.stopReader();
     const videoEl = this.previewVideo()?.nativeElement;
     if (videoEl) {
       videoEl.srcObject = null;
     }
     this.previewOn.set(false);
+    this.scannedBarcode.set('');
   }
 
-  private stopStream() {
-    this.stream?.getTracks().forEach((t) => t.stop());
-    this.stream = undefined;
+  private stopReader() {
+    this.controls?.stop();
+    this.controls = undefined;
   }
 
   confirmReset() {

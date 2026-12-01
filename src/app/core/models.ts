@@ -1,7 +1,41 @@
 import usersMock from '../mocks/users.json';
 
-export type ItemStatus = 'available' | 'checked-out' | 'in-laundry';
-export type ActionType = 'registry' | 'checkout' | 'checkin' | 'laundry-in' | 'laundry-out';
+export type ItemStatus =
+  | 'available'
+  | 'checked-out'
+  | 'laundry-pending'
+  | 'in-laundry'
+  | 'lost'
+  | 'damaged'
+  | 'retired';
+export type ActionType =
+  | 'registry'
+  | 'checkout'
+  | 'checkin'
+  | 'laundry-in'
+  | 'laundry-out'
+  | 'lost'
+  | 'damaged'
+  | 'retired';
+
+/** Actions that can be scanned (everything except the initial registry). */
+export type FlowActionType = Exclude<ActionType, 'registry'>;
+
+const ACTIVE: ItemStatus[] = ['available', 'checked-out', 'laundry-pending', 'in-laundry'];
+
+/**
+ * Single source of truth for the item lifecycle: which statuses each action accepts and
+ * the status it produces. `checkin` sends the item to `laundry-pending` (never straight to available).
+ */
+export const ACTION_TRANSITIONS: Record<FlowActionType, { from: ItemStatus[]; to: ItemStatus }> = {
+  checkout: { from: ['available'], to: 'checked-out' },
+  checkin: { from: ['checked-out'], to: 'laundry-pending' },
+  'laundry-in': { from: ['checked-out', 'laundry-pending'], to: 'in-laundry' },
+  'laundry-out': { from: ['in-laundry'], to: 'available' },
+  lost: { from: ACTIVE, to: 'lost' },
+  damaged: { from: ACTIVE, to: 'damaged' },
+  retired: { from: ['available', 'laundry-pending', 'in-laundry', 'lost', 'damaged'], to: 'retired' },
+};
 
 export enum MaterialType {
   LAB_COAT = 'LAB_COAT',
@@ -16,10 +50,27 @@ export enum MaterialType {
   CLEANING_CLOTH = 'CLEANING_CLOTH',
 }
 
+export enum MaterialSize {
+  ONE_SIZE = 'ONE_SIZE',
+  S = 'S',
+  M = 'M',
+  L = 'L',
+  XL = 'XL',
+}
+
+export enum MaterialColor {
+  DEFAULT = 'DEFAULT',
+  BLACK = 'BLACK',
+  WHITE = 'WHITE',
+  RED = 'RED',
+  BLUE = 'BLUE',
+  YELLOW = 'YELLOW',
+}
+
 export interface Coworker {
   id: string;
   name: string;
-  barcode: string;
+  registrationNumber: string;
   registeredAt: string; // ISO
 }
 
@@ -27,8 +78,12 @@ export interface Material {
   id: string;
   /** Main classification of the item (what it is). */
   type: MaterialType;
-  /** Free-form detail, optional. */
-  name: string;
+  size: MaterialSize;
+  color: MaterialColor;
+  /** Optional cost paid for the item. */
+  value?: number;
+  /** Number of times this item has come back from laundry. */
+  laundryTimes: number;
   barcode: string;
   registeredAt: string; // ISO
   status: ItemStatus;
@@ -49,6 +104,28 @@ export type ActionResult =
 
 export type RegisterResult =
   { ok: true; material: Material } | { ok: false; error: 'barcodeRequired' | 'barcodeDuplicate' };
+
+export type RegisterCoworkerError =
+  | 'nameRequired'
+  | 'registrationNumberRequired'
+  | 'registrationNumberDuplicate';
+export type RegisterCoworkerResult =
+  | { ok: true; coworker: Coworker }
+  | { ok: false; error: RegisterCoworkerError };
+
+export type UpdateCoworkerError = 'notFound' | RegisterCoworkerError;
+export type UpdateCoworkerResult =
+  | { ok: true; coworker: Coworker }
+  | { ok: false; error: UpdateCoworkerError };
+
+export type UpdateMaterialError =
+  | 'notFound'
+  | 'notAvailable'
+  | 'barcodeRequired'
+  | 'barcodeDuplicate';
+export type UpdateMaterialResult =
+  | { ok: true; material: Material }
+  | { ok: false; error: UpdateMaterialError };
 
 export type UserRole = 'admin' | 'user';
 

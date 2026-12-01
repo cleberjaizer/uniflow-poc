@@ -32,14 +32,21 @@
   "status": {
     "available": "Disponible",
     "checkedOut": "Entregado",
-    "inLaundry": "En lavandería"
+    "laundryPending": "Pendiente de lavandería",
+    "inLaundry": "En lavandería",
+    "lost": "Perdido",
+    "damaged": "Dañado",
+    "retired": "Dado de baja"
   },
   "history": {
     "registry": "Registrado",
     "checkout": "Salida",
     "checkin": "Devolución",
     "laundryIn": "Enviado a lavandería",
-    "laundryOut": "Regresó de lavandería"
+    "laundryOut": "Regresó de lavandería",
+    "lost": "Perdido",
+    "damaged": "Dañado",
+    "retired": "Dado de baja"
   },
   "materialType": {
     "LAB_COAT": "Bata de laboratorio",
@@ -52,6 +59,21 @@
     "BATH_TOWEL": "Toalla de baño",
     "HAND_TOWEL": "Toalla de manos",
     "CLEANING_CLOTH": "Paño de limpieza"
+  },
+  "materialSize": {
+    "ONE_SIZE": "Talla única",
+    "S": "S",
+    "M": "M",
+    "L": "L",
+    "XL": "XL"
+  },
+  "materialColor": {
+    "DEFAULT": "Color predeterminado",
+    "BLACK": "Negro",
+    "WHITE": "Blanco",
+    "RED": "Rojo",
+    "BLUE": "Azul",
+    "YELLOW": "Amarillo"
   },
   "dashboard": {
     "title": "Panel",
@@ -66,20 +88,26 @@
       "date": "Fecha",
       "action": "Acción",
       "item": "Artículo",
+      "laundryTimes": "Lavados",
       "coworker": "Compañero"
     }
   },
   "materials": {
     "title": "Materiales",
     "add": "Agregar",
-    "name": "Nombre",
     "type": "Tipo",
     "selectType": "Seleccione un tipo…",
+    "size": "Talla",
+    "color": "Color",
+    "value": "Valor",
     "barcode": "Código de barras",
     "registered": "Registro",
     "status": "Estado",
     "holder": "Con",
     "save": "Guardar",
+    "edit": "Editar",
+    "editTitle": "Editar artículo",
+    "actions": "Acciones",
     "empty": "No se encontraron materiales.",
     "cancel": "Cancelar",
     "addTitle": "Registrar nuevo artículo",
@@ -94,19 +122,34 @@
   "coworkers": {
     "title": "Compañeros",
     "add": "Agregar",
+    "edit": "Editar",
+    "editTitle": "Editar compañero",
     "name": "Nombre",
-    "itemsHeld": "Artículos en su poder"
+    "registrationNumber": "Número de registro",
+    "registrationNumberPlaceholder": "Código (ej.: 7891000000014)",
+    "itemsHeld": "Artículos en su poder",
+    "error": {
+      "registrationNumberDuplicate": "Este número de registro ya está en uso. Cada registro necesita un código único."
+    }
   },
   "actions": {
     "title": "Escanear y registrar",
     "checkout": "Salida del artículo",
     "checkoutDesc": "El compañero retira el artículo",
     "checkin": "Devolución del artículo",
-    "checkinDesc": "El compañero devuelve el artículo",
+    "checkinDesc": "El compañero devuelve el artículo (queda pendiente de lavandería)",
     "laundryIn": "Entrada a lavandería",
     "laundryInDesc": "Artículo enviado a lavandería",
     "laundryOut": "Salida de lavandería",
     "laundryOutDesc": "Artículo recibido de lavandería",
+    "check": "Consultar artículo",
+    "checkDesc": "Ver estado actual e historial",
+    "lost": "Artículo perdido",
+    "lostDesc": "Artículo extraviado",
+    "damaged": "Artículo dañado",
+    "damagedDesc": "Artículo con avería",
+    "retired": "Baja del artículo",
+    "retiredDesc": "Artículo fuera de uso definitivamente",
     "coworker": "Compañero",
     "selectCoworker": "Seleccione un compañero…",
     "scan": "Escanee o escriba el código de barras del artículo",
@@ -114,6 +157,7 @@
     "confirm": "Confirmar",
     "showOptions": "Opciones",
     "hideOptions": "Ocultar",
+    "advanced": "Avanzado",
     "useCamera": "Usar cámara",
     "stopCamera": "Detener cámara",
     "cameraError": "No se pudo acceder a la cámara. Revise los permisos o escriba el código.",
@@ -122,6 +166,7 @@
     "success": "Acción registrada",
     "error": {
       "notRegisteredCode": "Código de barras no registrado en la lista de materiales. Registre este artículo antes de usarlo.",
+      "notInMaterialsList": "Este material no forma parte de la lista actual de materiales.",
       "invalidState": "El estado actual del artículo no permite esta acción.",
       "coworkerRequired": "Seleccione un compañero primero."
     }
@@ -132,6 +177,8 @@
     "languageDesc": "Elija el idioma de visualización del sistema.",
     "account": "Información de la cuenta",
     "role": "Nivel de acceso",
+    "materials": "Materiales",
+    "materialsDesc": "Elija qué campos se muestran en la página de materiales.",
     "camera": "Cámara",
     "cameraDesc": "Elija qué cámara utilizar al escanear códigos de barras.",
     "cameraCurrent": "Cámara actual",

@@ -1,47 +1,175 @@
 <div class="mb-4 flex items-center justify-between">
   <h1 class="text-2xl font-bold">{{ 'coworkers.title' | transloco }}</h1>
   @if (auth.isAdmin()) {
-    <button class="btn btn-primary" (click)="adding.set(!adding())">
-      + {{ 'coworkers.add' | transloco }}
+    <button class="btn btn-primary" (click)="toggle()">
+      {{ adding() ? ('materials.cancel' | transloco) : '+ ' + ('coworkers.add' | transloco) }}
     </button>
   }
 </div>
 
 @if (auth.isAdmin() && adding()) {
-  <form class="card mb-4 flex gap-3" (ngSubmit)="save()">
-    <input
-      class="input"
-      name="name"
-      [placeholder]="'coworkers.name' | transloco"
-      [ngModel]="name()"
-      (ngModelChange)="name.set($event)"
-      required
+  <form class="card mb-4 space-y-4" (ngSubmit)="save()">
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class="block text-sm font-medium">
+        {{ 'coworkers.name' | transloco }}
+        <input
+          class="input mt-1"
+          name="name"
+          autocomplete="off"
+          [placeholder]="'coworkers.name' | transloco"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event)"
+          required
+        />
+      </label>
+      <label class="block text-sm font-medium">
+        {{ 'coworkers.registrationNumber' | transloco }}
+        <input
+          class="input mt-1 font-mono"
+          name="registrationNumber"
+          autocomplete="off"
+          autocapitalize="characters"
+          [placeholder]="'coworkers.registrationNumberPlaceholder' | transloco"
+          [ngModel]="registrationNumber()"
+          (ngModelChange)="registrationNumber.set($event)"
+          required
+        />
+      </label>
+    </div>
+
+    @if (duplicate()) {
+      <p class="text-sm text-red-600">
+        {{ 'coworkers.error.registrationNumberDuplicate' | transloco }}
+      </p>
+    }
+
+    <app-barcode-input
+      #addScanner
+      [showTextInput]="false"
+      (scanned)="setRegistrationNumber($event)"
     />
-    <button class="btn btn-primary" type="submit" [disabled]="!name().trim()">
-      {{ 'common.save' | transloco }}
-    </button>
+
+    <div class="flex justify-end">
+      <button class="btn btn-primary" type="submit" [disabled]="!canSave()">
+        {{ 'common.save' | transloco }}
+      </button>
+    </div>
   </form>
 }
 
 <div class="card">
   <div
-    class="hidden grid-cols-12 gap-2 border-b border-slate-200 pb-2 text-xs font-medium uppercase text-slate-500 md:grid"
+    class="hidden gap-2 border-b border-slate-200 pb-2 text-xs font-medium uppercase text-slate-500 md:grid"
+    [class]="
+      auth.isAdmin()
+        ? 'md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)_2.5rem]'
+        : 'md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)]'
+    "
   >
-    <span class="col-span-4">{{ 'coworkers.name' | transloco }}</span>
-    <span class="col-span-3">{{ 'common.barcode' | transloco }}</span>
-    <span class="col-span-3">{{ 'common.registered' | transloco }}</span>
-    <span class="col-span-2">{{ 'coworkers.itemsHeld' | transloco }}</span>
+    <span>{{ 'coworkers.name' | transloco }}</span>
+    <span>{{ 'coworkers.registrationNumber' | transloco }}</span>
+    <span>{{ 'common.registered' | transloco }}</span>
+    <span>{{ 'coworkers.itemsHeld' | transloco }}</span>
+    @if (auth.isAdmin()) {
+      <span class="sr-only">{{ 'materials.actions' | transloco }}</span>
+    }
   </div>
   @for (c of rows(); track c.id) {
-    <div
-      class="grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm md:grid-cols-12 md:gap-2"
-    >
-      <span class="font-medium md:col-span-4">{{ c.name }}</span>
-      <span class="font-mono text-xs md:col-span-3">{{ c.barcode }}</span>
-      <span class="text-slate-500 md:col-span-3">{{
-        c.registeredAt | date: 'short' : '' : lang.current()
-      }}</span>
-      <span class="md:col-span-2">{{ c.held }}</span>
-    </div>
+    @if (editingId() === c.id) {
+      <form
+        class="my-2 space-y-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3"
+        (ngSubmit)="saveEdit()"
+      >
+        <p class="text-sm font-semibold text-slate-800">
+          {{ 'coworkers.editTitle' | transloco }}
+        </p>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="block text-sm font-medium">
+            {{ 'coworkers.name' | transloco }}
+            <input
+              class="input mt-1"
+              name="editName"
+              autocomplete="off"
+              [ngModel]="editName()"
+              (ngModelChange)="editName.set($event)"
+              required
+            />
+          </label>
+          <label class="block text-sm font-medium">
+            {{ 'coworkers.registrationNumber' | transloco }}
+            <input
+              class="input mt-1 font-mono"
+              name="editRegistrationNumber"
+              autocomplete="off"
+              autocapitalize="characters"
+              [ngModel]="editRegistrationNumber()"
+              (ngModelChange)="editRegistrationNumber.set($event)"
+              required
+            />
+          </label>
+        </div>
+
+        @if (editDuplicate()) {
+          <p class="text-sm text-red-600">
+            {{ 'coworkers.error.registrationNumberDuplicate' | transloco }}
+          </p>
+        }
+
+        <app-barcode-input
+          #editScanner
+          [showTextInput]="false"
+          (scanned)="setEditRegistrationNumber($event)"
+        />
+
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()">
+            {{ 'materials.cancel' | transloco }}
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="!canSaveEdit()">
+            {{ 'common.save' | transloco }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div
+        class="group grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:items-center md:gap-2"
+        [class]="
+          auth.isAdmin()
+            ? 'md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)_2.5rem]'
+            : 'md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)]'
+        "
+      >
+        <span class="font-medium">{{ c.name }}</span>
+        <span class="font-mono text-xs">{{ c.registrationNumber }}</span>
+        <span class="text-slate-500">{{
+          c.registeredAt | date: 'short' : '' : lang.current()
+        }}</span>
+        <span>{{ c.held }}</span>
+        @if (auth.isAdmin()) {
+          <span class="mt-1 flex md:mt-0 md:justify-end">
+            <button
+              type="button"
+              class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              [attr.aria-label]="'coworkers.edit' | transloco"
+              [title]="'coworkers.edit' | transloco"
+              (click)="startEdit(c)"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z"
+                />
+              </svg>
+            </button>
+          </span>
+        }
+      </div>
+    }
   }
 </div>

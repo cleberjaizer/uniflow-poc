@@ -30,6 +30,8 @@ export class BarcodeInput implements OnDestroy {
   autoStop = input(false);
   /** Label of the submit button for the typed code. */
   submitKey = input('actions.confirm');
+  /** Whether the text input and submit button should be rendered. */
+  showTextInput = input(true);
   /** Hide the text input and submit button while the camera scanner is active. */
   hideInputWhenCameraOn = input(false);
   /** Disable the barcode input and buttons. */
@@ -41,10 +43,15 @@ export class BarcodeInput implements OnDestroy {
   code = signal('');
   cameraOn = signal(false);
   cameraError = signal(false);
+  private codeInput = viewChild<ElementRef<HTMLInputElement>>('codeInput');
   private video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private controls?: { stop: () => void };
   private lastCode = '';
   private lastAt = 0;
+
+  focus() {
+    this.codeInput()?.nativeElement.focus();
+  }
 
   submit() {
     if (this.disabled() || !this.canSubmit()) return;

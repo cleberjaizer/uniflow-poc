@@ -36,7 +36,7 @@
 
       <div class="space-y-2 text-sm">
         <div class="flex justify-between border-b border-slate-100 pb-2">
-          <span class="text-slate-500">{{ 'materials.name' | transloco }}</span>
+          <span class="text-slate-500">{{ 'coworkers.name' | transloco }}</span>
           <span class="font-medium text-slate-900">{{ u.name }}</span>
         </div>
         <div class="flex justify-between border-b border-slate-100 pb-2">
@@ -52,6 +52,44 @@
       </div>
     </section>
   }
+
+  <!-- Materials fields card -->
+  <section class="card space-y-4">
+    <div>
+      <h2 class="text-lg font-semibold">{{ 'settings.materials' | transloco }}</h2>
+      <p class="text-sm text-slate-500">{{ 'settings.materialsDesc' | transloco }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-6 text-sm">
+      <label class="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+          [ngModel]="materialFields.showSize()"
+          (ngModelChange)="materialFields.set('size', $event)"
+        />
+        <span>{{ 'materials.size' | transloco }}</span>
+      </label>
+      <label class="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+          [ngModel]="materialFields.showColor()"
+          (ngModelChange)="materialFields.set('color', $event)"
+        />
+        <span>{{ 'materials.color' | transloco }}</span>
+      </label>
+      <label class="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+          [ngModel]="materialFields.showValue()"
+          (ngModelChange)="materialFields.set('value', $event)"
+        />
+        <span>{{ 'materials.value' | transloco }}</span>
+      </label>
+    </div>
+  </section>
 
   <!-- Camera settings card -->
   <section class="card space-y-4">
@@ -103,6 +141,24 @@
       playsinline
       muted
     ></video>
+
+    @if (previewOn()) {
+      <div
+        class="max-w-md rounded-lg p-3 text-sm ring-1 ring-brand-200 transition"
+        [class]="
+          scannedBarcode()
+            ? 'bg-brand-100 text-brand-700'
+            : 'bg-brand-50 text-brand-700/80'
+        "
+      >
+        <span>{{ 'materials.barcode' | transloco }}:</span>
+        @if (scannedBarcode()) {
+          <span class="ml-1 font-mono font-semibold">{{ scannedBarcode() }}</span>
+        } @else {
+          <span class="ml-1 opacity-70">{{ 'materials.noBarcode' | transloco }}</span>
+        }
+      </div>
+    }
   </section>
 
   <!-- Demo data card (admin only) -->

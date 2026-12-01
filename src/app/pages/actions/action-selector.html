@@ -1,25 +1,38 @@
-<!-- Header row: selected action summary + toggle button -->
-<div class="flex items-center justify-between">
+<!-- Header row: selected action summary + toggle buttons -->
+<div class="flex items-center justify-between gap-2">
   <div class="flex items-center gap-2">
     <span class="text-xl" aria-hidden="true">{{ currentAction().icon }}</span>
     <span class="font-semibold text-sm">{{ currentAction().key | transloco }}</span>
   </div>
-  <button
-    type="button"
-    class="btn btn-secondary text-xs px-2 py-1"
-    (click)="toggle()"
-    [attr.aria-expanded]="expanded()"
-  >
-    {{ (expanded() ? 'actions.hideOptions' : 'actions.showOptions') | transloco }}
-    <span aria-hidden="true" class="ml-1">{{ expanded() ? '▲' : '▼' }}</span>
-  </button>
+  <div class="flex items-center gap-1.5">
+    @if (hasAdvanced()) {
+      <button
+        type="button"
+        class="btn text-xs px-2 py-1"
+        [class]="showAdvanced() ? 'btn-primary' : 'btn-secondary'"
+        (click)="toggleAdvanced()"
+        [attr.aria-pressed]="showAdvanced()"
+      >
+        {{ 'actions.advanced' | transloco }}
+      </button>
+    }
+    <button
+      type="button"
+      class="btn btn-secondary text-xs px-2 py-1"
+      (click)="toggle()"
+      [attr.aria-expanded]="expanded()"
+    >
+      {{ (expanded() ? 'actions.hideOptions' : 'actions.showOptions') | transloco }}
+      <span aria-hidden="true" class="ml-1">{{ expanded() ? '▲' : '▼' }}</span>
+    </button>
+  </div>
 </div>
 
 <!-- Collapsible body -->
 @if (expanded()) {
   <div class="mt-3 space-y-3">
     <div class="grid grid-cols-2 gap-2">
-      @for (a of actions(); track a.type) {
+      @for (a of visibleActions(); track a.type) {
         <button
           type="button"
           class="rounded-lg border p-3 text-left text-sm transition"
@@ -47,7 +60,7 @@
         >
           <option value="">{{ 'actions.selectCoworker' | transloco }}</option>
           @for (c of coworkers(); track c.id) {
-            <option [value]="c.id">{{ c.name }} ({{ c.barcode }})</option>
+            <option [value]="c.id">{{ c.name }} ({{ c.registrationNumber }})</option>
           }
         </select>
       </label>
