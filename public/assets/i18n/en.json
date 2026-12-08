@@ -127,7 +127,10 @@
     "name": "Name",
     "registryId": "Registry ID",
     "internalId": "Internal ID",
-    "coworkersCount": "Co-workers"
+    "coworkersCount": "Co-workers",
+    "regAt": "Reg. at",
+    "coworker": "co-worker",
+    "coworkers": "co-workers"
   },
   "coworkers": {
     "title": "Co-workers",
@@ -142,6 +145,8 @@
     "empty": "No co-workers found.",
     "registrationNumberPlaceholder": "Code (e.g. 7891000000014)",
     "itemsHeld": "Items held",
+    "itemHeld": "item held",
+    "itemsHeldCount": "items held",
     "viewItems": "View items",
     "day": "day",
     "days": "days",

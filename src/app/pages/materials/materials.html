@@ -344,7 +344,11 @@
       </form>
     } @else {
       <div
-        class="group grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--materials-cols)] md:items-center md:gap-2"
+        class="group relative grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--materials-cols)] md:items-center md:gap-2"
+        [class.pr-10]="auth.isAdmin() && m.status === 'available'"
+        [class.md:pr-0]="auth.isAdmin() && m.status === 'available'"
+        [class.bg-slate-50]="selectedId() === m.id"
+        (click)="selectRow(m)"
       >
         <span class="font-medium">
           {{ 'materialType.' + m.type | transloco }}
@@ -398,14 +402,17 @@
         <span><app-status-badge [status]="m.status" /></span>
         <span class="text-slate-600">{{ m.holder }}</span>
         @if (auth.isAdmin()) {
-          <span class="mt-1 flex md:mt-0 md:justify-end">
+          <span
+            class="absolute right-0 top-1/2 -translate-y-1/2 flex justify-end md:static md:translate-y-0"
+          >
             @if (m.status === 'available') {
               <button
                 type="button"
                 class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                [class.max-md:hidden]="selectedId() !== m.id"
                 [attr.aria-label]="'materials.edit' | transloco"
                 [title]="'materials.edit' | transloco"
-                (click)="startEdit(m)"
+                (click)="$event.stopPropagation(); startEdit(m)"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"

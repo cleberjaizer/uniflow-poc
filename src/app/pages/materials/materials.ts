@@ -52,6 +52,7 @@ export class Materials {
   saved = signal('');
 
   editingId = signal<string | null>(null);
+  selectedId = signal<string | null>(null);
   editType = signal<MaterialType>(MaterialType.LAB_COAT);
   editSize = signal<MaterialSize>(MaterialSize.ONE_SIZE);
   editColor = signal<MaterialColor>(MaterialColor.DEFAULT);
@@ -139,8 +140,14 @@ export class Materials {
 
   toggle() {
     this.cancelEdit();
+    this.selectedId.set(null);
     this.adding.update((v) => !v);
     this.resetForm();
+  }
+
+  selectRow(m: Material) {
+    if (!this.auth.isAdmin() || m.status !== 'available') return;
+    this.selectedId.update((cur) => (cur === m.id ? null : m.id));
   }
 
   resetForm() {
@@ -189,6 +196,7 @@ export class Materials {
 
   startEdit(m: Material) {
     if (!this.auth.isAdmin() || m.status !== 'available') return;
+    this.selectedId.set(null);
     if (this.adding()) {
       this.adding.set(false);
       this.resetForm();

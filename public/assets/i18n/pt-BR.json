@@ -127,7 +127,10 @@
     "name": "Nome",
     "registryId": "CNPJ",
     "internalId": "ID interno",
-    "coworkersCount": "Colaboradores"
+    "coworkersCount": "Colaboradores",
+    "regAt": "Reg. em",
+    "coworker": "colaborador",
+    "coworkers": "colaboradores"
   },
   "coworkers": {
     "title": "Colaboradores",
@@ -142,6 +145,8 @@
     "empty": "Nenhum colaborador encontrado.",
     "registrationNumberPlaceholder": "Código (ex.: 7891000000014)",
     "itemsHeld": "Itens em posse",
+    "itemHeld": "item em posse",
+    "itemsHeldCount": "itens em posse",
     "viewItems": "Ver itens",
     "day": "dia",
     "days": "dias",

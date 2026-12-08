@@ -127,7 +127,10 @@
     "name": "Nombre",
     "registryId": "ID de registro",
     "internalId": "ID interno",
-    "coworkersCount": "Compañeros"
+    "coworkersCount": "Compañeros",
+    "regAt": "Reg. el",
+    "coworker": "compañero",
+    "coworkers": "compañeros"
   },
   "coworkers": {
     "title": "Compañeros",
@@ -142,6 +145,8 @@
     "empty": "No se encontraron compañeros.",
     "registrationNumberPlaceholder": "Código (ej.: 7891000000014)",
     "itemsHeld": "Artículos en su poder",
+    "itemHeld": "artículo en su poder",
+    "itemsHeldCount": "artículos en su poder",
     "viewItems": "Ver artículos",
     "day": "día",
     "days": "días",

@@ -109,22 +109,38 @@
           </form>
         } @else {
           <div
-            class="group grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--branch-cols)] md:items-center md:gap-2"
+            class="group relative grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--branch-cols)] md:items-center md:gap-2"
+            [class.pr-10]="auth.isAdmin()"
+            [class.md:pr-0]="auth.isAdmin()"
+            [class.bg-slate-50]="selectedBranchId() === b.internalId"
+            (click)="selectBranchRow(b.internalId)"
           >
             <span class="font-medium">{{ b.name }}</span>
             <span class="font-mono text-xs text-slate-600">{{ b.registryId }}</span>
-            <span class="text-slate-500">{{
-              b.registeredAt | date: 'short' : '' : lang.current()
+            <span class="text-xs text-slate-500 md:hidden">
+              {{ 'branchStores.regAt' | transloco }}
+              {{ b.registeredAt | date: 'shortDate' : '' : lang.current() }} -
+              {{ b.coworkersCount }}
+              {{
+                (b.coworkersCount === 1 ? 'branchStores.coworker' : 'branchStores.coworkers')
+                  | transloco
+              }}
+            </span>
+            <span class="hidden text-slate-500 md:inline">{{
+              b.registeredAt | date: 'shortDate' : '' : lang.current()
             }}</span>
-            <span>{{ b.coworkersCount }}</span>
+            <span class="hidden md:inline">{{ b.coworkersCount }}</span>
             @if (auth.isAdmin()) {
-              <span class="mt-1 flex md:mt-0 md:justify-end">
+              <span
+                class="absolute right-0 top-1/2 -translate-y-1/2 flex justify-end md:static md:translate-y-0"
+              >
                 <button
                   type="button"
                   class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                  [class.max-md:hidden]="selectedBranchId() !== b.internalId"
                   [attr.aria-label]="'branchStores.edit' | transloco"
                   [title]="'branchStores.edit' | transloco"
-                  (click)="startBranchEdit(b)"
+                  (click)="$event.stopPropagation(); startBranchEdit(b)"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -322,7 +338,12 @@
       </form>
     } @else {
       <div
-        class="group grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--coworkers-cols)] md:items-center md:gap-2"
+        class="group relative grid grid-cols-1 gap-1 border-b border-slate-100 py-2 text-sm transition-colors hover:bg-slate-50/80 md:grid-cols-[var(--coworkers-cols)] md:items-center md:gap-2"
+        [class.pr-20]="auth.isAdmin()"
+        [class.pr-10]="!auth.isAdmin() && c.held > 0"
+        [class.md:pr-0]="auth.isAdmin() || c.held > 0"
+        [class.bg-slate-50]="selectedId() === c.id"
+        (click)="selectRow(c.id, c.held)"
       >
         <span class="font-medium">{{ c.name }}</span>
         <span class="font-mono text-xs">{{ c.registrationNumber }}</span>
@@ -335,11 +356,21 @@
             }
           </span>
         }
-        <span class="text-slate-500">{{
+        <span class="text-xs text-slate-500 md:hidden">
+          {{ 'branchStores.regAt' | transloco }}
+          {{ c.registeredAt | date: 'shortDate' : '' : lang.current() }}
+          @if (c.held > 0) {
+            - {{ c.held }}
+            {{ (c.held === 1 ? 'coworkers.itemHeld' : 'coworkers.itemsHeldCount') | transloco }}
+          }
+        </span>
+        <span class="hidden text-slate-500 md:inline">{{
           c.registeredAt | date: 'short' : '' : lang.current()
         }}</span>
-        <span>{{ c.held }}</span>
-        <span class="mt-1 flex items-center gap-1 md:mt-0 md:justify-end">
+        <span class="hidden md:inline">{{ c.held }}</span>
+        <span
+          class="absolute right-0 top-1/2 -translate-y-1/2 flex items-center justify-end gap-1 md:static md:translate-y-0"
+        >
           @if (c.held > 0) {
             <button
               type="button"
@@ -349,10 +380,11 @@
                   ? 'btn-primary opacity-100'
                   : 'btn-secondary text-slate-500 hover:text-brand-600 md:opacity-0 md:group-hover:opacity-100'
               "
+              [class.max-md:hidden]="selectedId() !== c.id && viewingId() !== c.id"
               [attr.aria-label]="'coworkers.viewItems' | transloco"
               [attr.aria-expanded]="viewingId() === c.id"
               [title]="'coworkers.viewItems' | transloco"
-              (click)="toggleView(c.id)"
+              (click)="$event.stopPropagation(); toggleView(c.id)"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -374,9 +406,10 @@
             <button
               type="button"
               class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              [class.max-md:hidden]="selectedId() !== c.id"
               [attr.aria-label]="'coworkers.edit' | transloco"
               [title]="'coworkers.edit' | transloco"
-              (click)="startEdit(c)"
+              (click)="$event.stopPropagation(); startEdit(c)"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

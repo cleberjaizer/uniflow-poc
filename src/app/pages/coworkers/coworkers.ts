@@ -38,6 +38,7 @@ export class Coworkers {
   branchName = signal('');
   branchRegistryId = signal('');
   editingBranchId = signal<string | null>(null);
+  selectedBranchId = signal<string | null>(null);
   editBranchName = signal('');
   editBranchRegistryId = signal('');
 
@@ -75,6 +76,7 @@ export class Coworkers {
   branchStoreId = signal(DEFAULT_BRANCH_STORE_ID);
 
   editingId = signal<string | null>(null);
+  selectedId = signal<string | null>(null);
   viewingId = signal<string | null>(null);
   editName = signal('');
   editRegistrationNumber = signal('');
@@ -158,9 +160,15 @@ export class Coworkers {
   // Branch store actions
   toggleBranch() {
     this.cancelBranchEdit();
+    this.selectedBranchId.set(null);
     this.addingBranch.update((v) => !v);
     this.branchName.set('');
     this.branchRegistryId.set('');
+  }
+
+  selectBranchRow(internalId: string) {
+    if (!this.auth.isAdmin()) return;
+    this.selectedBranchId.update((cur) => (cur === internalId ? null : internalId));
   }
 
   saveBranch() {
@@ -174,6 +182,7 @@ export class Coworkers {
 
   startBranchEdit(b: BranchStore) {
     if (!this.auth.isAdmin()) return;
+    this.selectedBranchId.set(null);
     this.addingBranch.set(false);
     this.editingBranchId.set(b.internalId);
     this.editBranchName.set(b.name);
@@ -204,10 +213,16 @@ export class Coworkers {
 
   toggle() {
     this.cancelEdit();
+    this.selectedId.set(null);
     this.viewingId.set(null);
     this.scanner()?.stop();
     this.adding.update((v) => !v);
     this.resetAddForm();
+  }
+
+  selectRow(id: string, held: number) {
+    if (!this.auth.isAdmin() && held === 0) return;
+    this.selectedId.update((cur) => (cur === id ? null : id));
   }
 
   toggleView(id: string) {
@@ -235,6 +250,7 @@ export class Coworkers {
 
   startEdit(c: Coworker) {
     if (!this.auth.isAdmin()) return;
+    this.selectedId.set(null);
     this.viewingId.set(null);
     if (this.adding()) {
       this.scanner()?.stop();
