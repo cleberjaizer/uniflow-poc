@@ -142,6 +142,9 @@
     "empty": "No se encontraron compañeros.",
     "registrationNumberPlaceholder": "Código (ej.: 7891000000014)",
     "itemsHeld": "Artículos en su poder",
+    "viewItems": "Ver artículos",
+    "day": "día",
+    "days": "días",
     "error": {
       "registrationNumberDuplicate": "Este número de registro ya está en uso. Cada registro necesita un código único."
     }

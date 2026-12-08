@@ -246,9 +246,7 @@
     }
     <span>{{ 'common.registered' | transloco }}</span>
     <span>{{ 'coworkers.itemsHeld' | transloco }}</span>
-    @if (auth.isAdmin()) {
-      <span class="sr-only">{{ 'materials.actions' | transloco }}</span>
-    }
+    <span class="sr-only">{{ 'materials.actions' | transloco }}</span>
   </div>
   @for (c of rows(); track c.id) {
     @if (editingId() === c.id) {
@@ -341,8 +339,38 @@
           c.registeredAt | date: 'short' : '' : lang.current()
         }}</span>
         <span>{{ c.held }}</span>
-        @if (auth.isAdmin()) {
-          <span class="mt-1 flex md:mt-0 md:justify-end">
+        <span class="mt-1 flex items-center gap-1 md:mt-0 md:justify-end">
+          @if (c.held > 0) {
+            <button
+              type="button"
+              class="btn !p-1.5 transition-opacity focus-visible:opacity-100"
+              [class]="
+                viewingId() === c.id
+                  ? 'btn-primary opacity-100'
+                  : 'btn-secondary text-slate-500 hover:text-brand-600 md:opacity-0 md:group-hover:opacity-100'
+              "
+              [attr.aria-label]="'coworkers.viewItems' | transloco"
+              [attr.aria-expanded]="viewingId() === c.id"
+              [title]="'coworkers.viewItems' | transloco"
+              (click)="toggleView(c.id)"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                class="h-3.5 w-3.5"
+                aria-hidden="true"
+              >
+                <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+                <path
+                  fill-rule="evenodd"
+                  d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </button>
+          }
+          @if (auth.isAdmin()) {
             <button
               type="button"
               class="btn btn-secondary !p-1.5 text-slate-500 transition-opacity hover:text-brand-600 focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100"
@@ -362,9 +390,45 @@
                 />
               </svg>
             </button>
-          </span>
-        }
+          }
+        </span>
       </div>
+      @if (viewingId() === c.id) {
+        <div class="my-2 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              {{ 'coworkers.itemsHeld' | transloco }}
+            </p>
+            <button
+              type="button"
+              class="text-xs text-slate-400 hover:text-slate-600"
+              [attr.aria-label]="'materials.cancel' | transloco"
+              (click)="viewingId.set(null)"
+            >
+              ✕
+            </button>
+          </div>
+          <ul class="divide-y divide-slate-200/70 text-sm">
+            @for (item of viewedItems(); track item.id) {
+              <li class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
+                <div>
+                  <span class="font-medium">{{ 'materialType.' + item.type | transloco }}</span>
+                  <span class="ml-2 font-mono text-xs text-slate-500">{{ item.barcode }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                  <span class="badge bg-amber-100 text-amber-700">
+                    {{ historyKeys[item.lastAction] | transloco }} · {{ item.days }}
+                    {{ (item.days === 1 ? 'coworkers.day' : 'coworkers.days') | transloco }}
+                  </span>
+                  <span class="text-slate-400">{{
+                    item.lastAt | date: 'short' : '' : lang.current()
+                  }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
     }
   } @empty {
     <p class="py-6 text-center text-sm text-slate-400">{{ 'coworkers.empty' | transloco }}</p>

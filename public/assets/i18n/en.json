@@ -142,6 +142,9 @@
     "empty": "No co-workers found.",
     "registrationNumberPlaceholder": "Code (e.g. 7891000000014)",
     "itemsHeld": "Items held",
+    "viewItems": "View items",
+    "day": "day",
+    "days": "days",
     "error": {
       "registrationNumberDuplicate": "This registration number is already in use. Each entry needs a unique code."
     }

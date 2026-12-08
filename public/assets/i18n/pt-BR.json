@@ -142,6 +142,9 @@
     "empty": "Nenhum colaborador encontrado.",
     "registrationNumberPlaceholder": "Código (ex.: 7891000000014)",
     "itemsHeld": "Itens em posse",
+    "viewItems": "Ver itens",
+    "day": "dia",
+    "days": "dias",
     "error": {
       "registrationNumberDuplicate": "Esta matrícula já está em uso. Cada cadastro precisa de um código exclusivo."
     }

@@ -6,8 +6,19 @@ import { AuthService } from '../../core/auth.service';
 import { CoworkerFieldsService } from '../../core/coworker-fields.service';
 import { DataService } from '../../core/data.service';
 import { LangService } from '../../core/lang.service';
-import { BranchStore, Coworker, DEFAULT_BRANCH_STORE_ID } from '../../core/models';
+import { ActionType, BranchStore, Coworker, DEFAULT_BRANCH_STORE_ID } from '../../core/models';
 import { BarcodeInput } from '../../shared/barcode-input';
+
+const HISTORY_KEYS: Record<ActionType, string> = {
+  registry: 'history.registry',
+  checkout: 'history.checkout',
+  checkin: 'history.checkin',
+  'laundry-in': 'history.laundryIn',
+  'laundry-out': 'history.laundryOut',
+  lost: 'history.lost',
+  damaged: 'history.damaged',
+  retired: 'history.retired',
+};
 
 @Component({
   selector: 'app-coworkers',
@@ -20,6 +31,7 @@ export class Coworkers {
   fields = inject(CoworkerFieldsService);
   private data = inject(DataService);
   branches = this.data.branchStores;
+  historyKeys = HISTORY_KEYS;
 
   // Branch store add/edit state
   addingBranch = signal(false);
@@ -63,6 +75,7 @@ export class Coworkers {
   branchStoreId = signal(DEFAULT_BRANCH_STORE_ID);
 
   editingId = signal<string | null>(null);
+  viewingId = signal<string | null>(null);
   editName = signal('');
   editRegistrationNumber = signal('');
   editBranchStoreId = signal(DEFAULT_BRANCH_STORE_ID);
@@ -103,8 +116,31 @@ export class Coworkers {
     const cols = ['minmax(0,4fr)', 'minmax(0,3fr)'];
     if (this.fields.showBranchStore()) cols.push('minmax(0,2fr)');
     cols.push('minmax(0,3fr)', 'minmax(0,2fr)');
-    if (this.auth.isAdmin()) cols.push('2.5rem');
+    cols.push(this.auth.isAdmin() ? '4.5rem' : '2.5rem');
     return cols.join(' ');
+  });
+
+  viewedItems = computed(() => {
+    const id = this.viewingId();
+    if (!id) return [];
+    const history = this.data.history();
+    const now = Date.now();
+    return this.data
+      .materials()
+      .filter((m) => m.holderId === id)
+      .map((m) => {
+        const last = history.find((h) => h.materialId === m.id);
+        const lastAt = last?.at ?? m.registeredAt;
+        const days = Math.max(0, Math.floor((now - new Date(lastAt).getTime()) / 86_400_000));
+        return {
+          id: m.id,
+          type: m.type,
+          barcode: m.barcode,
+          lastAction: last?.type ?? ('checkout' as ActionType),
+          lastAt,
+          days,
+        };
+      });
   });
 
   rows = computed(() => {
@@ -168,9 +204,15 @@ export class Coworkers {
 
   toggle() {
     this.cancelEdit();
+    this.viewingId.set(null);
     this.scanner()?.stop();
     this.adding.update((v) => !v);
     this.resetAddForm();
+  }
+
+  toggleView(id: string) {
+    this.cancelEdit();
+    this.viewingId.update((cur) => (cur === id ? null : id));
   }
 
   setRegistrationNumber(code: string) {
@@ -193,6 +235,7 @@ export class Coworkers {
 
   startEdit(c: Coworker) {
     if (!this.auth.isAdmin()) return;
+    this.viewingId.set(null);
     if (this.adding()) {
       this.scanner()?.stop();
       this.adding.set(false);
