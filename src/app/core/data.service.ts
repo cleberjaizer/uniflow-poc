@@ -3,7 +3,10 @@ import {
   ACTION_TRANSITIONS,
   ActionResult,
   ActionType,
+  BranchStore,
+  BranchStoreResult,
   Coworker,
+  DEFAULT_BRANCH_STORE_ID,
   FlowActionType,
   HistoryEntry,
   Material,
@@ -15,14 +18,16 @@ import {
   UpdateCoworkerResult,
   UpdateMaterialResult,
 } from './models';
+import branchStoresMock from '../mocks/branch-stores.json';
 import coworkersMock from '../mocks/coworkers.json';
 import materialsMock from '../mocks/materials.json';
 
+const BRANCH_STORES_MOCK: BranchStore[] = branchStoresMock;
 const COWORKERS_MOCK: Coworker[] = coworkersMock;
 const MATERIALS_MOCK = materialsMock as Material[];
 
-// v8: materials track `laundryTimes` (incremented on each laundry-out).
-const KEY = 'uniflow.data.v8';
+// v11: materials reference a branch store (`branchStoreId`).
+const KEY = 'uniflow.data.v11';
 
 const uid = (prefix: string) => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -32,6 +37,7 @@ const uid = (prefix: string) => {
 };
 
 interface Store {
+  branchStores: BranchStore[];
   coworkers: Coworker[];
   materials: Material[];
   history: HistoryEntry[];
@@ -45,8 +51,15 @@ const daysAgo = (d: number, h = 9) => {
 };
 
 function seed(): Store {
-  const coworkers: Coworker[] = structuredClone(COWORKERS_MOCK);
-  const materials: Material[] = structuredClone(MATERIALS_MOCK);
+  const branchStores: BranchStore[] = structuredClone(BRANCH_STORES_MOCK);
+  const coworkers: Coworker[] = structuredClone(COWORKERS_MOCK).map((c) => ({
+    ...c,
+    branchStoreId: c.branchStoreId || DEFAULT_BRANCH_STORE_ID,
+  }));
+  const materials: Material[] = structuredClone(MATERIALS_MOCK).map((m) => ({
+    ...m,
+    branchStoreId: m.branchStoreId || DEFAULT_BRANCH_STORE_ID,
+  }));
   const history: HistoryEntry[] = [];
   let n = 1;
   const add = (type: ActionType, materialId: string, at: string, coworkerId?: string) =>
@@ -81,7 +94,7 @@ function seed(): Store {
   add('retired', 'MAT-0010', daysAgo(7));
   set('MAT-0010', 'retired');
   history.sort((a, b) => a.at.localeCompare(b.at));
-  return { coworkers, materials, history };
+  return { branchStores, coworkers, materials, history };
 }
 
 /** All data lives in the browser (localStorage). No backend in this first version. */
@@ -89,6 +102,7 @@ function seed(): Store {
 export class DataService {
   private store = signal<Store>(this.load());
 
+  readonly branchStores = computed(() => this.store().branchStores);
   readonly coworkers = computed(() => this.store().coworkers);
   readonly materials = computed(() =>
     [...this.store().materials].sort((a, b) => b.registeredAt.localeCompare(a.registeredAt)),
@@ -110,6 +124,62 @@ export class DataService {
       retired: m.filter((x) => x.status === 'retired').length,
     };
   });
+
+  branchStoreById(id?: string) {
+    return this.branchStores().find((b) => b.internalId === id);
+  }
+
+  private nextBranchStoreId(existing: BranchStore[]) {
+    const used = new Set(existing.map((b) => b.internalId));
+    let n = existing.length;
+    let id = '';
+    do {
+      id = String(n++).padStart(6, '0');
+    } while (used.has(id));
+    return id;
+  }
+
+  registerBranchStore(name: string, registryId: string): BranchStoreResult {
+    const cleanName = name.trim();
+    if (!cleanName) return { ok: false, error: 'nameRequired' };
+    const cleanRegistry = registryId.trim();
+    if (!cleanRegistry) return { ok: false, error: 'registryIdRequired' };
+
+    const s = this.store();
+    const branchStore: BranchStore = {
+      internalId: this.nextBranchStoreId(s.branchStores),
+      name: cleanName,
+      registryId: cleanRegistry,
+      registeredAt: new Date().toISOString(),
+    };
+    this.commit({ ...s, branchStores: [...s.branchStores, branchStore] });
+    return { ok: true, branchStore };
+  }
+
+  updateBranchStore(
+    internalId: string,
+    changes: { name: string; registryId: string },
+  ): BranchStoreResult {
+    const s = this.store();
+    const existing = s.branchStores.find((b) => b.internalId === internalId);
+    if (!existing) return { ok: false, error: 'notFound' };
+
+    const cleanName = changes.name.trim();
+    if (!cleanName) return { ok: false, error: 'nameRequired' };
+    const cleanRegistry = changes.registryId.trim();
+    if (!cleanRegistry) return { ok: false, error: 'registryIdRequired' };
+
+    const updated: BranchStore = {
+      ...existing,
+      name: cleanName,
+      registryId: cleanRegistry,
+    };
+    this.commit({
+      ...s,
+      branchStores: s.branchStores.map((b) => (b.internalId === internalId ? updated : b)),
+    });
+    return { ok: true, branchStore: updated };
+  }
 
   coworkerById(id?: string) {
     return this.coworkers().find((c) => c.id === id);
@@ -153,10 +223,14 @@ export class DataService {
     size: MaterialSize = MaterialSize.ONE_SIZE,
     color: MaterialColor = MaterialColor.DEFAULT,
     value?: number,
+    branchStoreId: string = DEFAULT_BRANCH_STORE_ID,
   ): RegisterResult {
     const code = barcode.trim();
     if (!code) return { ok: false, error: 'barcodeRequired' };
     if (this.barcodeInUse(code)) return { ok: false, error: 'barcodeDuplicate' };
+    if (!this.isValidBranchStoreId(branchStoreId)) {
+      return { ok: false, error: 'branchStoreNotFound' };
+    }
     const s = this.store();
     const material: Material = {
       id: uid('m'),
@@ -165,6 +239,7 @@ export class DataService {
       color,
       ...(value !== undefined && !Number.isNaN(value) ? { value } : {}),
       laundryTimes: 0,
+      branchStoreId,
       barcode: code,
       registeredAt: new Date().toISOString(),
       status: 'available',
@@ -188,6 +263,7 @@ export class DataService {
       color: MaterialColor;
       barcode: string;
       value?: number;
+      branchStoreId?: string;
     },
   ): UpdateMaterialResult {
     const s = this.store();
@@ -199,12 +275,18 @@ export class DataService {
     if (!code) return { ok: false, error: 'barcodeRequired' };
     if (this.barcodeInUse(code, id)) return { ok: false, error: 'barcodeDuplicate' };
 
+    const branchStoreId = changes.branchStoreId ?? existing.branchStoreId;
+    if (!this.isValidBranchStoreId(branchStoreId)) {
+      return { ok: false, error: 'branchStoreNotFound' };
+    }
+
     const hasValue = changes.value !== undefined && !Number.isNaN(changes.value);
     const updated: Material = {
       ...existing,
       type: changes.type,
       size: changes.size,
       color: changes.color,
+      branchStoreId,
       barcode: code,
     };
     if (hasValue) {
@@ -220,10 +302,20 @@ export class DataService {
     return { ok: true, material: updated };
   }
 
-  /** Registers a new co-worker. Registration number can be typed or scanned and must be unique. */
-  registerCoworker(name: string, registrationNumber?: string): RegisterCoworkerResult {
+  /**
+   * Registers a new co-worker. Registration number can be typed or scanned and must be unique.
+   * `branchStoreId` defaults to DEFAULT_BRANCH_STORE_ID (feature off / single store).
+   */
+  registerCoworker(
+    name: string,
+    registrationNumber?: string,
+    branchStoreId: string = DEFAULT_BRANCH_STORE_ID,
+  ): RegisterCoworkerResult {
     const cleanName = name.trim();
     if (!cleanName) return { ok: false, error: 'nameRequired' };
+    if (!this.isValidBranchStoreId(branchStoreId)) {
+      return { ok: false, error: 'branchStoreNotFound' };
+    }
     const s = this.store();
     let regNum: string;
     if (registrationNumber !== undefined) {
@@ -241,16 +333,21 @@ export class DataService {
       id: uid('c'),
       name: cleanName,
       registrationNumber: regNum,
+      branchStoreId,
       registeredAt: new Date().toISOString(),
     };
     this.commit({ ...s, coworkers: [...s.coworkers, coworker] });
     return { ok: true, coworker };
   }
 
-  /** Updates a co-worker's name and registration number (preserving registeredAt). */
+  private isValidBranchStoreId(id: string) {
+    return id === DEFAULT_BRANCH_STORE_ID || !!this.branchStoreById(id);
+  }
+
+  /** Updates a co-worker's name, registration number and (optionally) branch store. */
   updateCoworker(
     id: string,
-    changes: { name: string; registrationNumber: string },
+    changes: { name: string; registrationNumber: string; branchStoreId?: string },
   ): UpdateCoworkerResult {
     const s = this.store();
     const existing = s.coworkers.find((c) => c.id === id);
@@ -265,10 +362,16 @@ export class DataService {
       return { ok: false, error: 'registrationNumberDuplicate' };
     }
 
+    const branchStoreId = changes.branchStoreId ?? existing.branchStoreId;
+    if (!this.isValidBranchStoreId(branchStoreId)) {
+      return { ok: false, error: 'branchStoreNotFound' };
+    }
+
     const updated: Coworker = {
       ...existing,
       name,
       registrationNumber,
+      branchStoreId,
     };
 
     this.commit({

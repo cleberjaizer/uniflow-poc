@@ -119,6 +119,16 @@
       "barcodeDuplicate": "Este código de barras já está em uso. Cada item precisa de um código exclusivo."
     }
   },
+  "branchStores": {
+    "title": "Filiais",
+    "add": "Adicionar",
+    "edit": "Editar",
+    "editTitle": "Editar filial",
+    "name": "Nome",
+    "registryId": "CNPJ",
+    "internalId": "ID interno",
+    "coworkersCount": "Colaboradores"
+  },
   "coworkers": {
     "title": "Colaboradores",
     "add": "Adicionar",
@@ -126,6 +136,10 @@
     "editTitle": "Editar colaborador",
     "name": "Nome",
     "registrationNumber": "Matrícula",
+    "branchStore": "Filial",
+    "noBranchStore": "Sem filial",
+    "filterAllBranches": "Todas as filiais",
+    "empty": "Nenhum colaborador encontrado.",
     "registrationNumberPlaceholder": "Código (ex.: 7891000000014)",
     "itemsHeld": "Itens em posse",
     "error": {
@@ -179,6 +193,9 @@
     "role": "Nível de acesso",
     "materials": "Materiais",
     "materialsDesc": "Escolha quais campos são exibidos na página de materiais.",
+    "coworkers": "Colaboradores",
+    "coworkersDesc": "Escolha quais campos opcionais são usados nos colaboradores.",
+    "branchStoreHint": "Desativado: todos os colaboradores usam a filial padrão (000000), para quem tem uma única loja.",
     "camera": "Câmera",
     "cameraDesc": "Escolha qual câmera será utilizada para escanear os códigos de barras.",
     "cameraCurrent": "Câmera atual",

@@ -91,6 +91,27 @@
     </div>
   </section>
 
+  <!-- Co-workers fields card -->
+  <section class="card space-y-4">
+    <div>
+      <h2 class="text-lg font-semibold">{{ 'settings.coworkers' | transloco }}</h2>
+      <p class="text-sm text-slate-500">{{ 'settings.coworkersDesc' | transloco }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-6 text-sm">
+      <label class="flex cursor-pointer items-center gap-2">
+        <input
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+          [ngModel]="coworkerFields.showBranchStore()"
+          (ngModelChange)="coworkerFields.set('branchStore', $event)"
+        />
+        <span>{{ 'coworkers.branchStore' | transloco }}</span>
+      </label>
+    </div>
+    <p class="text-xs text-slate-400">{{ 'settings.branchStoreHint' | transloco }}</p>
+  </section>
+
   <!-- Camera settings card -->
   <section class="card space-y-4">
     <div>

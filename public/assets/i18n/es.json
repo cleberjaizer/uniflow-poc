@@ -119,6 +119,16 @@
       "barcodeDuplicate": "Este código de barras ya está en uso. Cada artículo necesita un código único."
     }
   },
+  "branchStores": {
+    "title": "Sucursales",
+    "add": "Agregar",
+    "edit": "Editar",
+    "editTitle": "Editar sucursal",
+    "name": "Nombre",
+    "registryId": "ID de registro",
+    "internalId": "ID interno",
+    "coworkersCount": "Compañeros"
+  },
   "coworkers": {
     "title": "Compañeros",
     "add": "Agregar",
@@ -126,6 +136,10 @@
     "editTitle": "Editar compañero",
     "name": "Nombre",
     "registrationNumber": "Número de registro",
+    "branchStore": "Sucursal",
+    "noBranchStore": "Sin sucursal",
+    "filterAllBranches": "Todas las sucursales",
+    "empty": "No se encontraron compañeros.",
     "registrationNumberPlaceholder": "Código (ej.: 7891000000014)",
     "itemsHeld": "Artículos en su poder",
     "error": {
@@ -179,6 +193,9 @@
     "role": "Nivel de acceso",
     "materials": "Materiales",
     "materialsDesc": "Elija qué campos se muestran en la página de materiales.",
+    "coworkers": "Compañeros",
+    "coworkersDesc": "Elija qué campos opcionales se usan en los compañeros.",
+    "branchStoreHint": "Desactivado: todos los compañeros usan la sucursal predeterminada (000000), para quien tiene una sola tienda.",
     "camera": "Cámara",
     "cameraDesc": "Elija qué cámara utilizar al escanear códigos de barras.",
     "cameraCurrent": "Cámara actual",

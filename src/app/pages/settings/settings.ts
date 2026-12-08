@@ -13,6 +13,7 @@ import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../core/auth.service';
 import { CameraDevice, CameraService } from '../../core/camera.service';
+import { CoworkerFieldsService } from '../../core/coworker-fields.service';
 import { DataService } from '../../core/data.service';
 import { LANGS, LangService } from '../../core/lang.service';
 import { MaterialFieldsService } from '../../core/material-fields.service';
@@ -28,6 +29,7 @@ export class Settings implements OnDestroy {
   data = inject(DataService);
   lang = inject(LangService);
   materialFields = inject(MaterialFieldsService);
+  coworkerFields = inject(CoworkerFieldsService);
   private router = inject(Router);
   private transloco = inject(TranslocoService);
   private activeLang = toSignal(this.transloco.langChanges$);

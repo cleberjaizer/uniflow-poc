@@ -119,6 +119,16 @@
       "barcodeDuplicate": "This barcode is already in use. Each item needs a unique barcode."
     }
   },
+  "branchStores": {
+    "title": "Branch stores",
+    "add": "Add",
+    "edit": "Edit",
+    "editTitle": "Edit branch store",
+    "name": "Name",
+    "registryId": "Registry ID",
+    "internalId": "Internal ID",
+    "coworkersCount": "Co-workers"
+  },
   "coworkers": {
     "title": "Co-workers",
     "add": "Add",
@@ -126,6 +136,10 @@
     "editTitle": "Edit co-worker",
     "name": "Name",
     "registrationNumber": "Registration number",
+    "branchStore": "Branch store",
+    "noBranchStore": "No branch",
+    "filterAllBranches": "All branch stores",
+    "empty": "No co-workers found.",
     "registrationNumberPlaceholder": "Code (e.g. 7891000000014)",
     "itemsHeld": "Items held",
     "error": {
@@ -179,6 +193,9 @@
     "role": "Access level",
     "materials": "Materials",
     "materialsDesc": "Choose which fields are displayed in the materials page.",
+    "coworkers": "Co-workers",
+    "coworkersDesc": "Choose which optional fields are used for co-workers.",
+    "branchStoreHint": "When off, every co-worker uses the default branch (000000), for admins with a single store.",
     "camera": "Camera",
     "cameraDesc": "Choose which camera to use when scanning barcodes.",
     "cameraCurrent": "Current camera",

@@ -67,10 +67,24 @@ export enum MaterialColor {
   YELLOW = 'YELLOW',
 }
 
+/** Internal ID used when the branch-store feature is off (a single store, so no branch needed). */
+export const DEFAULT_BRANCH_STORE_ID = '000000';
+
+export interface BranchStore {
+  /** Internal ID, referenced by `Coworker.branchStoreId`. */
+  internalId: string;
+  name: string;
+  /** Company registry ID (CNPJ in Brazil). */
+  registryId: string;
+  registeredAt: string; // ISO
+}
+
 export interface Coworker {
   id: string;
   name: string;
   registrationNumber: string;
+  /** `BranchStore.internalId`, or DEFAULT_BRANCH_STORE_ID when branches are not used. */
+  branchStoreId: string;
   registeredAt: string; // ISO
 }
 
@@ -84,6 +98,8 @@ export interface Material {
   value?: number;
   /** Number of times this item has come back from laundry. */
   laundryTimes: number;
+  /** `BranchStore.internalId`, or DEFAULT_BRANCH_STORE_ID when branches are not used. */
+  branchStoreId: string;
   barcode: string;
   registeredAt: string; // ISO
   status: ItemStatus;
@@ -103,12 +119,19 @@ export type ActionResult =
   { ok: true; material: Material; coworker?: Coworker } | { ok: false; error: ActionError };
 
 export type RegisterResult =
-  { ok: true; material: Material } | { ok: false; error: 'barcodeRequired' | 'barcodeDuplicate' };
+  | { ok: true; material: Material }
+  | { ok: false; error: 'barcodeRequired' | 'barcodeDuplicate' | 'branchStoreNotFound' };
+
+export type BranchStoreError = 'notFound' | 'nameRequired' | 'registryIdRequired';
+export type BranchStoreResult =
+  | { ok: true; branchStore: BranchStore }
+  | { ok: false; error: BranchStoreError };
 
 export type RegisterCoworkerError =
   | 'nameRequired'
   | 'registrationNumberRequired'
-  | 'registrationNumberDuplicate';
+  | 'registrationNumberDuplicate'
+  | 'branchStoreNotFound';
 export type RegisterCoworkerResult =
   | { ok: true; coworker: Coworker }
   | { ok: false; error: RegisterCoworkerError };
@@ -122,7 +145,8 @@ export type UpdateMaterialError =
   | 'notFound'
   | 'notAvailable'
   | 'barcodeRequired'
-  | 'barcodeDuplicate';
+  | 'barcodeDuplicate'
+  | 'branchStoreNotFound';
 export type UpdateMaterialResult =
   | { ok: true; material: Material }
   | { ok: false; error: UpdateMaterialError };

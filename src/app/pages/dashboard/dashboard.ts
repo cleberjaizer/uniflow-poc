@@ -46,17 +46,18 @@ interface Card {
   filter: CardFilter;
   count: CountKey;
   color: string;
+  advanced?: boolean;
 }
 
 const CARDS: Card[] = [
   { filter: 'all', count: 'total', color: '' },
   { filter: 'available', count: 'available', color: 'text-emerald-600' },
   { filter: 'checked-out', count: 'checkedOut', color: 'text-amber-600' },
-  { filter: 'laundry-pending', count: 'laundryPending', color: 'text-violet-600' },
   { filter: 'in-laundry', count: 'inLaundry', color: 'text-sky-600' },
-  { filter: 'damaged', count: 'damaged', color: 'text-orange-600' },
-  { filter: 'lost', count: 'lost', color: 'text-red-600' },
-  { filter: 'retired', count: 'retired', color: 'text-slate-500' },
+  { filter: 'laundry-pending', count: 'laundryPending', color: 'text-violet-600', advanced: true },
+  { filter: 'damaged', count: 'damaged', color: 'text-orange-600', advanced: true },
+  { filter: 'lost', count: 'lost', color: 'text-red-600', advanced: true },
+  { filter: 'retired', count: 'retired', color: 'text-slate-500', advanced: true },
 ];
 
 @Component({
@@ -89,8 +90,22 @@ export class Dashboard {
   filter = signal<'all' | ActionType>('all');
 
   selectedCard = signal<CardFilter | null>(null);
+  showAdvanced = signal(false);
   materialSearch = signal('');
   typeFilter = signal<'all' | MaterialType>('all');
+
+  visibleCards = computed(() => this.cards.filter((c) => !c.advanced || this.showAdvanced()));
+
+  toggleAdvanced() {
+    const next = !this.showAdvanced();
+    this.showAdvanced.set(next);
+    if (!next) {
+      const current = this.selectedCard();
+      if (current && this.cards.find((c) => c.filter === current)?.advanced) {
+        this.showHistory();
+      }
+    }
+  }
 
   selectCard(card: CardFilter) {
     this.selectedCard.set(card);

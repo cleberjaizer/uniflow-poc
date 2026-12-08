@@ -3,36 +3,112 @@
     "id": "c1",
     "name": "Ana Souza",
     "registrationNumber": "7891000000014",
+    "branchStoreId": "000000",
     "registeredAt": "2026-10-11T12:00:00.000Z"
   },
   {
     "id": "c2",
     "name": "Bruno Lima",
     "registrationNumber": "7891000000021",
+    "branchStoreId": "000000",
     "registeredAt": "2026-09-12T12:00:00.000Z"
   },
   {
     "id": "c3",
     "name": "Carla Mendes",
     "registrationNumber": "7891000000038",
+    "branchStoreId": "000000",
     "registeredAt": "2026-09-13T12:00:00.000Z"
   },
   {
     "id": "c4",
     "name": "Diego Alves",
     "registrationNumber": "7891000000045",
+    "branchStoreId": "000000",
     "registeredAt": "2026-02-14T12:00:00.000Z"
   },
   {
     "id": "c5",
     "name": "Elisa Ramos",
     "registrationNumber": "7891000000052",
+    "branchStoreId": "000000",
     "registeredAt": "2026-05-15T12:00:00.000Z"
   },
   {
     "id": "c6",
     "name": "Felipe Costa",
     "registrationNumber": "7891000000069",
+    "branchStoreId": "000000",
     "registeredAt": "2025-10-16T12:00:00.000Z"
+  },
+  {
+    "id": "c7",
+    "name": "Gustavo Pereira",
+    "registrationNumber": "7891000000076",
+    "branchStoreId": "000001",
+    "registeredAt": "2026-03-02T12:00:00.000Z"
+  },
+  {
+    "id": "c8",
+    "name": "Helena Barros",
+    "registrationNumber": "7891000000083",
+    "branchStoreId": "000001",
+    "registeredAt": "2026-04-18T12:00:00.000Z"
+  },
+  {
+    "id": "c9",
+    "name": "Igor Martins",
+    "registrationNumber": "7891000000090",
+    "branchStoreId": "000001",
+    "registeredAt": "2025-11-05T12:00:00.000Z"
+  },
+  {
+    "id": "c10",
+    "name": "Juliana Ferreira",
+    "registrationNumber": "7891000000106",
+    "branchStoreId": "000002",
+    "registeredAt": "2026-06-21T12:00:00.000Z"
+  },
+  {
+    "id": "c11",
+    "name": "Kleber Nunes",
+    "registrationNumber": "7891000000113",
+    "branchStoreId": "000002",
+    "registeredAt": "2026-01-29T12:00:00.000Z"
+  },
+  {
+    "id": "c12",
+    "name": "Larissa Duarte",
+    "registrationNumber": "7891000000120",
+    "branchStoreId": "000002",
+    "registeredAt": "2026-07-09T12:00:00.000Z"
+  },
+  {
+    "id": "c13",
+    "name": "Marcos Teixeira",
+    "registrationNumber": "7891000000137",
+    "branchStoreId": "000003",
+    "registeredAt": "2026-08-14T12:00:00.000Z"
+  },
+  {
+    "id": "c14",
+    "name": "Natália Cardoso",
+    "registrationNumber": "7891000000144",
+    "branchStoreId": "000003",
+    "registeredAt": "2026-02-26T12:00:00.000Z"
+  },
+  {
+    "id": "c15",
+    "name": "Otávio Ribeiro",
+    "registrationNumber": "7891000000151",
+    "branchStoreId": "000003",
+    "registeredAt": "2025-12-12T12:00:00.000Z"
+  },
+  {
+    "id": "c16",
+    "name": "Patrícia Gomes",
+    "registrationNumber": "7891000000168",
+    "branchStoreId": "000001",
+    "registeredAt": "2026-10-01T12:00:00.000Z"
   }
 ]

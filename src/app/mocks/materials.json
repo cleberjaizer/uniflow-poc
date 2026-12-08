@@ -8,7 +8,8 @@
     "laundryTimes": 4,
     "barcode": "7890000000017",
     "registeredAt": "2026-10-01T08:14:22.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0002",
@@ -19,7 +20,8 @@
     "laundryTimes": 2,
     "barcode": "7890000000024",
     "registeredAt": "2026-10-02T11:42:09.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0003",
@@ -30,7 +32,8 @@
     "laundryTimes": 5,
     "barcode": "7890000000031",
     "registeredAt": "2026-10-03T14:27:51.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0004",
@@ -41,7 +44,8 @@
     "laundryTimes": 3,
     "barcode": "7890000000048",
     "registeredAt": "2026-10-04T09:35:18.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0005",
@@ -52,7 +56,8 @@
     "laundryTimes": 6,
     "barcode": "7890000000055",
     "registeredAt": "2026-10-05T16:08:44.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0006",
@@ -63,7 +68,8 @@
     "laundryTimes": 1,
     "barcode": "7890000000062",
     "registeredAt": "2026-10-06T10:53:12.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0007",
@@ -74,7 +80,8 @@
     "laundryTimes": 3,
     "barcode": "7890000000079",
     "registeredAt": "2026-10-07T13:19:37.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0008",
@@ -85,7 +92,8 @@
     "laundryTimes": 2,
     "barcode": "7890000000086",
     "registeredAt": "2026-10-08T15:46:05.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0009",
@@ -96,7 +104,8 @@
     "laundryTimes": 1,
     "barcode": "7890000000093",
     "registeredAt": "2026-10-09T07:58:29.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0010",
@@ -107,7 +116,8 @@
     "laundryTimes": 6,
     "barcode": "7890000000109",
     "registeredAt": "2026-10-10T12:11:48.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0011",
@@ -118,7 +128,8 @@
     "laundryTimes": 2,
     "barcode": "7890000000116",
     "registeredAt": "2026-10-11T17:23:16.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0012",
@@ -129,7 +140,8 @@
     "laundryTimes": 4,
     "barcode": "7890000000123",
     "registeredAt": "2026-10-12T08:49:53.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0013",
@@ -140,7 +152,8 @@
     "laundryTimes": 1,
     "barcode": "7890000000130",
     "registeredAt": "2026-10-13T14:04:31.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0014",
@@ -151,7 +164,8 @@
     "laundryTimes": 3,
     "barcode": "7890000000147",
     "registeredAt": "2026-10-14T11:17:08.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0015",
@@ -162,7 +176,8 @@
     "laundryTimes": 5,
     "barcode": "7890000000154",
     "registeredAt": "2026-10-15T15:32:40.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0016",
@@ -173,7 +188,8 @@
     "laundryTimes": 6,
     "barcode": "7890000000161",
     "registeredAt": "2026-10-16T09:21:14.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0017",
@@ -184,7 +200,8 @@
     "laundryTimes": 4,
     "barcode": "7890000000178",
     "registeredAt": "2026-10-17T13:45:59.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0018",
@@ -195,7 +212,8 @@
     "laundryTimes": 5,
     "barcode": "7890000000185",
     "registeredAt": "2026-10-18T16:38:27.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0019",
@@ -206,7 +224,8 @@
     "laundryTimes": 3,
     "barcode": "7890000000192",
     "registeredAt": "2026-10-19T10:06:42.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   },
   {
     "id": "MAT-0020",
@@ -217,6 +236,7 @@
     "laundryTimes": 2,
     "barcode": "7890000000208",
     "registeredAt": "2026-10-20T14:51:19.000Z",
-    "status": "available"
+    "status": "available",
+    "branchStoreId": "000000"
   }
 ]

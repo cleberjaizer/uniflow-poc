@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DataService } from './data.service';
-import { MaterialColor, MaterialSize, MaterialType } from './models';
+import { DEFAULT_BRANCH_STORE_ID, MaterialColor, MaterialSize, MaterialType } from './models';
 
 describe('DataService', () => {
   let service: DataService;
@@ -42,6 +42,7 @@ describe('DataService', () => {
       expect(res.material.color).toBe(MaterialColor.DEFAULT);
       expect(res.material.value).toBeUndefined();
       expect(res.material.laundryTimes).toBe(0);
+      expect(res.material.branchStoreId).toBe(DEFAULT_BRANCH_STORE_ID);
       expect(res.material.barcode).toBe('MAT-9999');
       expect(res.material.status).toBe('available');
       expect(service.findMaterial('mat-9999')).toBeDefined();
@@ -86,6 +87,148 @@ describe('DataService', () => {
     for (const c of service.coworkers()) {
       expect(c.registrationNumber).toMatch(/^\d{13}$/);
     }
+  });
+
+  it('should seed branch stores and link co-workers to them', () => {
+    const stores = service.branchStores();
+    expect(stores.length).toBeGreaterThanOrEqual(4);
+    expect(service.branchStoreById(DEFAULT_BRANCH_STORE_ID)).toBeDefined();
+    for (const s of stores) {
+      expect(s.name.trim().length).toBeGreaterThan(0);
+      expect(s.internalId).toMatch(/^\d{6}$/);
+      expect(s.registryId).toMatch(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/);
+      expect(s.registeredAt).toBeTruthy();
+    }
+
+    const coworkers = service.coworkers();
+    expect(coworkers.length).toBe(16);
+    // The original six use the main branch store (000000); the 10 new ones belong to other branches.
+    expect(coworkers.slice(0, 6).every((c) => c.branchStoreId === DEFAULT_BRANCH_STORE_ID)).toBe(
+      true,
+    );
+    for (const c of coworkers) {
+      expect(service.branchStoreById(c.branchStoreId)).toBeDefined();
+    }
+
+    // All seeded materials belong to the main branch store (000000).
+    expect(service.materials().every((m) => m.branchStoreId === DEFAULT_BRANCH_STORE_ID)).toBe(
+      true,
+    );
+  });
+
+  it('should register and update material branchStoreId', () => {
+    const res = service.registerMaterial(
+      MaterialType.HARD_HAT,
+      'MAT-BR-1',
+      MaterialSize.ONE_SIZE,
+      MaterialColor.YELLOW,
+      30,
+      '000002',
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.material.branchStoreId).toBe('000002');
+      const moved = service.updateMaterial(res.material.id, {
+        type: res.material.type,
+        size: res.material.size,
+        color: res.material.color,
+        barcode: res.material.barcode,
+        branchStoreId: '000003',
+      });
+      expect(moved.ok && moved.material.branchStoreId).toBe('000003');
+
+      const kept = service.updateMaterial(res.material.id, {
+        type: res.material.type,
+        size: res.material.size,
+        color: res.material.color,
+        barcode: res.material.barcode,
+      });
+      expect(kept.ok && kept.material.branchStoreId).toBe('000003');
+    }
+
+    const bad = service.registerMaterial(
+      MaterialType.LAB_COAT,
+      'MAT-BR-BAD',
+      MaterialSize.M,
+      MaterialColor.WHITE,
+      undefined,
+      '999999',
+    );
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toBe('branchStoreNotFound');
+  });
+
+  it('should register and update branch stores', () => {
+    const created = service.registerBranchStore('Branch store 4', '11.222.333/0004-24');
+    expect(created.ok).toBe(true);
+    if (created.ok) {
+      expect(created.branchStore.internalId).toBe('000004');
+      expect(created.branchStore.name).toBe('Branch store 4');
+      expect(created.branchStore.registryId).toBe('11.222.333/0004-24');
+      expect(service.branchStoreById('000004')).toBeDefined();
+
+      const updated = service.updateBranchStore('000004', {
+        name: 'Branch store 4 - Downtown',
+        registryId: '99.888.777/0004-00',
+      });
+      expect(updated.ok).toBe(true);
+      if (updated.ok) {
+        expect(updated.branchStore.name).toBe('Branch store 4 - Downtown');
+        expect(updated.branchStore.registryId).toBe('99.888.777/0004-00');
+        expect(updated.branchStore.registeredAt).toBe(created.branchStore.registeredAt);
+      }
+    }
+
+    const emptyName = service.registerBranchStore('   ', '11.222.333/0005-05');
+    expect(emptyName.ok).toBe(false);
+    if (!emptyName.ok) expect(emptyName.error).toBe('nameRequired');
+
+    const emptyReg = service.registerBranchStore('Store 5', '   ');
+    expect(emptyReg.ok).toBe(false);
+    if (!emptyReg.ok) expect(emptyReg.error).toBe('registryIdRequired');
+
+    const missing = service.updateBranchStore('999999', {
+      name: 'Nope',
+      registryId: '00.000.000/0000-00',
+    });
+    expect(missing.ok).toBe(false);
+    if (!missing.ok) expect(missing.error).toBe('notFound');
+  });
+
+  it('should register coworker with the default branch unless one is given', () => {
+    const def = service.registerCoworker('No Branch', '7891000000700');
+    expect(def.ok && def.coworker.branchStoreId).toBe(DEFAULT_BRANCH_STORE_ID);
+
+    const withBranch = service.registerCoworker('With Branch', '7891000000717', '000002');
+    expect(withBranch.ok && withBranch.coworker.branchStoreId).toBe('000002');
+
+    const unknown = service.registerCoworker('Bad Branch', '7891000000724', '999999');
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.error).toBe('branchStoreNotFound');
+  });
+
+  it('should change a coworker branch and keep it when none is given', () => {
+    const first = service.coworkers()[0];
+    const moved = service.updateCoworker(first.id, {
+      name: first.name,
+      registrationNumber: first.registrationNumber,
+      branchStoreId: '000003',
+    });
+    expect(moved.ok && moved.coworker.branchStoreId).toBe('000003');
+
+    const kept = service.updateCoworker(first.id, {
+      name: 'Renamed',
+      registrationNumber: first.registrationNumber,
+    });
+    expect(kept.ok && kept.coworker.branchStoreId).toBe('000003');
+
+    const bad = service.updateCoworker(first.id, {
+      name: first.name,
+      registrationNumber: first.registrationNumber,
+      branchStoreId: '999999',
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toBe('branchStoreNotFound');
   });
 
   it('should register coworker with scanned or typed registration number', () => {

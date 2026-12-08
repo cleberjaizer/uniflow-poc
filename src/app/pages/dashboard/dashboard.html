@@ -1,7 +1,18 @@
-<h1 class="mb-4 text-2xl font-bold">{{ 'dashboard.title' | transloco }}</h1>
+<div class="mb-4 flex items-center justify-between gap-2">
+  <h1 class="text-2xl font-bold">{{ 'dashboard.title' | transloco }}</h1>
+  <button
+    type="button"
+    class="btn px-2.5 py-1.5 text-xs"
+    [class]="showAdvanced() ? 'btn-primary' : 'btn-secondary'"
+    (click)="toggleAdvanced()"
+    [attr.aria-pressed]="showAdvanced()"
+  >
+    {{ 'actions.advanced' | transloco }}
+  </button>
+</div>
 
 <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-  @for (c of cards; track c.filter) {
+  @for (c of visibleCards(); track c.filter) {
     <button
       type="button"
       class="card cursor-pointer text-left transition hover:bg-slate-50"

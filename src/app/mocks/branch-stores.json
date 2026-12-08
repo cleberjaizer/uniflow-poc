@@ -1,0 +1,26 @@
+[
+  {
+    "internalId": "000000",
+    "name": "Matriz",
+    "registryId": "11.222.333/0001-21",
+    "registeredAt": "2024-03-10T12:00:00.000Z"
+  },  
+  {
+    "internalId": "000001",
+    "name": "Filial 1",
+    "registryId": "11.222.333/0001-81",
+    "registeredAt": "2025-03-10T12:00:00.000Z"
+  },
+  {
+    "internalId": "000002",
+    "name": "Filial 2",
+    "registryId": "11.222.333/0002-62",
+    "registeredAt": "2025-08-22T12:00:00.000Z"
+  },
+  {
+    "internalId": "000003",
+    "name": "Filial 3",
+    "registryId": "11.222.333/0003-43",
+    "registeredAt": "2026-01-15T12:00:00.000Z"
+  }
+]
